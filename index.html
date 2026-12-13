@@ -11,9 +11,9 @@
 <meta name="theme-color" content="#0e5a5a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="高雄活動">
-<meta name="description" content="高雄市集、演唱會、展覽與節慶整理，每天早上 08:00 更新。標好攤位、食物、舞台表演與是否免費入場。">
+<meta name="description" content="高雄市集、演唱會、展覽與節慶整理，每天早上更新。標好攤位、食物、舞台表演與是否免費入場。">
 <meta property="og:title" content="高雄活動筆記｜週末去哪裡，先看這裡。">
-<meta property="og:description" content="高雄市集、演唱會、展覽與節慶整理，每天早上 08:00 更新。">
+<meta property="og:description" content="高雄市集、演唱會、展覽與節慶整理，每天早上更新。">
 <meta property="og:image" content="icons/icon-512.png">
 <meta property="og:type" content="website">
 <title>高雄活動筆記 sodaysnei-kheventnote — 市集・演唱會・展覽</title>
@@ -141,82 +141,89 @@ details.fold[open] .fold-sum.only-closed{display:none}
 .coffee-fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:50;box-shadow:0 6px 18px rgba(0,0,0,.22)}
 @media print{.coffee-fab{display:none}}
 .empty{background:var(--surface);border:1px dashed var(--border);border-radius:18px;padding:20px;margin-top:14px;font-size:14px;line-height:1.7}
+/* 自架版加入：精簡版面與勾選篩選 */
+.hero{padding:20px 0 4px}.hero h1{font-size:clamp(24px,4.4vw,36px);line-height:1.2}.hero h1 em{font-size:.62em;margin-left:.35em;white-space:nowrap}
+.top{display:grid;gap:14px;margin-top:12px;align-items:start}
+@media(min-width:860px){.top{grid-template-columns:1.25fr .9fr}}
+.fgroup{margin-top:12px}.fgroup:first-child{margin-top:0}
+.fhead{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700}
+.fhead span{font-weight:400;font-size:12px;color:var(--dim)}
+.txtbtn{border:0;background:none;color:var(--accent);font-size:12px;font-weight:700;cursor:pointer;padding:4px 2px;min-height:0;text-decoration:underline;text-underline-offset:3px}
+.fhead .txtbtn:first-of-type{margin-left:auto}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:0 10px;margin-top:4px}
+.check{display:flex;align-items:center;gap:7px;font-size:13px;cursor:pointer;padding:6px 0;min-height:32px;user-select:none}
+.check input{width:16px;height:16px;min-height:0;margin:0;accent-color:var(--accent);flex:none}
+.check i{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:0 0 0 1.5px var(--surface),0 0 0 2.5px var(--border)}
+.check small{color:var(--dim);font-size:12px}.check.zero{opacity:.5}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips .chip{padding:5px 11px;min-height:34px}
+.more{margin-top:12px;border-top:1px solid var(--border);padding-top:10px}.more>summary{font-size:13px;font-weight:700}
+.fbar{display:flex;align-items:center;gap:10px;border-top:1px solid var(--border);margin-top:12px;padding-top:8px}.fbar .status{margin:0}.fbar .txtbtn{margin-left:auto;color:var(--accent2)}
+.list-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:22px 0 0}.list-head h2{margin:0;font-size:20px}.list-head a{margin-left:auto;font-size:13px}
+.morebtn{display:block;width:100%;margin-top:12px;border:1px solid var(--border);background:var(--surface);color:var(--accent);border-radius:12px;padding:10px;font-weight:700;font-size:14px;cursor:pointer}
+.section{margin-top:22px}.longbox>summary h2{font-size:16px}
+.about summary{cursor:pointer;font-weight:700}.about ul{margin:8px 0 0;padding-left:18px}
+@media(max-width:640px){.checks{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="hero">
-    <h1>高雄活動筆記<br><em>週末去哪裡，先看這裡。</em></h1>
-    <p class="lede">2026/12/10 – 2027/03/10 高雄市集、演唱會、展覽與節慶整理（長展期展覽展至各自展期結束）。每天早上 08:00 更新一次，資料來自 Threads（脆）、Instagram、場館官網與官方公告；每筆都標好有沒有攤位、食物、舞台表演、是否免費入場。除了 38 區行政區，還可以用巨蛋、駁二、美術館三個主題區域並行篩選。</p>
-    <div class="stats">
-      <span class="stat"><b id="statTotal">–</b> 筆活動</span>
-      <span class="stat"><b id="statMarket">–</b> 筆市集</span>
-      <span class="stat"><b id="statFree">–</b> 筆免費入場</span>
-      <span class="stat"><b id="statConcert">–</b> 場演唱會</span>
-      <span class="stat"><b id="statLong">–</b> 筆長展期展覽</span>
-      <span class="stat">本頁代號 <b>sodaysnei-kheventnote</b></span>
-    </div>
-    <details class="hotspots fold" id="hotFold" open aria-label="五個熱門地">
-      <summary><h2>五個熱門地</h2><span class="fold-sum">點一下只看那個地方</span></summary>
-      <div class="hot-grid" id="hotGrid"></div>
-    </details>
+    <h1>高雄活動筆記<em>週末去哪裡，先看這裡。</em></h1>
   </header>
 
-  <div class="quick"><details class="quick-box fold" id="filterFold" open>
-    <summary><h2>篩選</h2><span class="fold-sum" id="filterSum">全部活動</span></summary>
-    <div class="row"><label>日期</label>
-      <button class="chip on" data-preset="all">全部期間</button>
-      <button class="chip" data-preset="week">本週末</button>
-      <button class="chip" data-preset="2026-12">12 月</button>
-      <button class="chip" data-preset="2027-01">2027 / 1 月</button>
-      <button class="chip" data-preset="2027-02">2 月</button>
-      <button class="chip" data-preset="2027-03">3 月</button>
-      <button class="chip" data-preset="2027-04">4 月</button>
-    </div>
-    <div class="row"><label>地區</label>
-      <select id="districtSel" aria-label="行政區"><option value="all">全部行政區（38 區）</option></select>
-      <select id="catSel" aria-label="類別"><option value="all">全部類別</option></select>
-      <button class="chip" id="fFree">免費入場</button>
-      <button class="chip" id="fStage">有舞台表演</button>
-      <button class="chip" id="fFood">有食物</button>
-      <button class="chip" id="fStalls">有攤位</button>
-      <button class="chip clear" id="clearBtn">清除全部</button>
-    </div>
-    <div class="row"><label>主題</label>
-      <button class="chip" data-theme="巨蛋">巨蛋</button>
-      <button class="chip" data-theme="駁二">駁二</button>
-      <button class="chip" data-theme="美術館">美術館</button>
-    </div>
-    <div class="row"><label>類型</label>
-      <button class="chip" data-type="concert">演唱會</button>
-      <button class="chip" data-type="longex">長展期展覽（超過一個月）</button>
-    </div>
-    <p class="status" id="statusLine" role="status"></p>
-  </details></div>
-
-  <div class="grid2">
-    <section class="panel" aria-label="活動分布">
-      <div class="map-head"><h2>活動分布</h2><button class="chip" id="mapReset" type="button">看全部</button></div>
-      <!-- 自架版加入：互動地圖 -->
-      <div id="map" class="map" role="region" aria-label="活動地圖，可拖曳、滾輪縮放"></div>
-      <p class="status" style="margin-top:8px">滾輪或雙指縮放、拖曳移動；點數字圓圈會展開，點圖釘看活動。圖釘為場地概略位置。</p>
-      <div class="dist" id="distChips"></div>
+  <!-- 自架版加入：篩選（同時控制列表、活動表與地圖） -->
+  <div class="top">
+    <section class="panel" aria-label="篩選">
+      <div class="fgroup">
+        <div class="fhead">日期</div>
+        <div class="chips" id="dateChips"></div>
+      </div>
+      <div class="fgroup">
+        <div class="fhead">類別 <span>顏色與地圖圖釘相同</span><button class="txtbtn" type="button" data-all="cat">全選</button><button class="txtbtn" type="button" data-none="cat">全不選</button></div>
+        <div class="checks" data-checks="cat"></div>
+      </div>
+      <details class="more fold" id="moreFold">
+        <summary>行政區、熱門地與其他條件<span class="fold-sum" id="moreSum"></span></summary>
+        <div class="fgroup">
+          <div class="fhead">行政區<button class="txtbtn" type="button" data-all="dist">全選</button><button class="txtbtn" type="button" data-none="dist">全不選</button></div>
+          <div class="checks" data-checks="dist"></div>
+        </div>
+        <div class="fgroup"><div class="fhead">熱門地 <span>點一下只看那裡，再點取消</span></div><div class="chips" id="hotChips"></div></div>
+        <div class="fgroup"><div class="fhead">其他條件</div><div class="chips">
+          <button class="chip" type="button" data-flag="free">免費入場</button><button class="chip" type="button" data-flag="stage">有舞台表演</button><button class="chip" type="button" data-flag="food">有食物</button><button class="chip" type="button" data-flag="stalls">有攤位</button>
+        </div></div>
+      </details>
+      <div class="fbar"><p class="status" id="statusLine" role="status"></p><button class="txtbtn" id="clearBtn" type="button">重設篩選</button></div>
     </section>
-    <section class="panel" aria-label="月份活動表">
-      <div class="cal-head"><h2 id="calTitle">月份活動表</h2><div class="cal-months" id="calMonths"></div></div>
-      <label class="longtoggle"><input type="checkbox" id="hideLong"> 不顯示長期活動（超過 14 天的展覽、聖誕節慶等，<span id="longCount">0</span> 筆）</label>
+    <details class="panel fold" id="calFold" open>
+      <summary><h2 id="calTitle">月份活動表</h2></summary>
+      <div class="cal-months" id="calMonths" style="margin-top:10px"></div>
       <div class="cal" id="calGrid"></div>
-      <p class="status" style="margin-top:8px">點日期只看當天（含跨日活動）；再點一次取消。</p>
-    </section>
+      <p class="status" style="margin:8px 0 0">點日期只看當天，再點一次取消。數字不含超過一週的活動。</p>
+    </details>
   </div>
 
-  <h2 style="margin:22px 0 0;font-size:20px">活動列表 <span class="status" id="listCount"></span></h2>
-  <div id="emptyBox" class="empty" hidden>這個組合目前沒有活動。放寬日期或行政區再試，或到下方貼連結補登，等每天 08:00 更新統一上架。</div>
+  <div class="list-head"><h2>活動列表</h2><span class="status" id="listCount"></span><a href="#mapPanel">看地圖 ↓</a></div>
+  <div id="emptyBox" class="empty" hidden></div>
   <ul class="cards" id="cards"></ul>
+  <button class="morebtn" id="moreBtn" type="button" hidden></button>
+
+  <section class="panel section" id="mapPanel" aria-label="活動地圖">
+    <div class="map-head"><h2>活動地圖 <span class="status" id="mapCount"></span></h2><button class="chip" id="mapReset" type="button">看全部圖釘</button></div>
+    <div class="fhead"><span>勾選要顯示的類別，會和上方篩選同步</span><button class="txtbtn" type="button" data-all="cat">全選</button><button class="txtbtn" type="button" data-none="cat">全不選</button></div>
+    <div class="checks" data-checks="cat" style="margin-bottom:8px"></div>
+    <div id="map" class="map" role="region" aria-label="活動地圖，可拖曳、滾輪縮放"></div>
+    <p class="status" style="margin:8px 0 0">灰色數字圓圈代表附近有多場活動，點一下展開。圖釘為場地概略位置。</p>
+  </section>
+
+  <details class="panel fold section longbox" id="longFold">
+    <summary><h2>長期展覽與活動</h2><span class="fold-sum">超過一週，<span id="longCount">0</span> 筆，同樣依上方篩選</span></summary>
+    <ul class="cards" id="longCards"></ul>
+  </details>
 
   <section class="submit" aria-label="貼連結補登">
     <h2>看到活動？貼連結就好</h2>
-    <p>不用填表。把 Threads／IG／FB／官方公告的連結貼進來，先進待處理佇列，每天早上 08:00 統一抓取、去重後上架，並標「民眾補登・待確認」。已經上架過的連結不會重複新增，標題以來源原文為準。IG／Threads 有時會擋抓取，抓不到日期或地點的會標待確認，不會亂編。</p>
+    <p>不用填表。把 Threads／IG／FB／官方公告的連結貼進來，先進待處理佇列，每天早上統一抓取、去重後上架，並標「民眾補登・待確認」。已經上架過的連結不會重複新增，標題以來源原文為準。IG／Threads 有時會擋抓取，抓不到日期或地點的會標待確認，不會亂編。</p>
     <form id="linkForm">
       <input type="url" id="linkUrl" required placeholder="貼上活動連結 https://…" aria-label="活動連結">
       <input type="text" id="linkName" placeholder="暱稱（可留空）" aria-label="暱稱">
@@ -236,15 +243,23 @@ details.fold[open] .fold-sum.only-closed{display:none}
   </section>
 
   <footer>
-    <p><strong>關於這頁：</strong>本頁代號 sodaysnei-kheventnote，整理自高雄活動監測（2026-12-10 至 2027-03-10）。篩選只用高雄 38 區正式區名，不使用自創分區標籤。票價、時間以各活動來源連結與主辦公告為準，出發前請再確認。</p>
-    <p>熱門地監測詞條：高雄市立美術館／高美館、駁二藝術特區、高雄巨蛋、左營眷村／建業新村／左營舊城、小港／SKM Park 草衙。</p>
+    <details class="about"><summary>關於這頁</summary>
+    <ul>
+      <li>收錄：高雄市集、演唱會、展覽、節慶、親子與運動賽事，2026/12/10 – 2027/03/10；長期展覽列到展期結束。</li>
+      <li>更新：每天早上整理。</li>
+      <li>來源：Threads（脆）、Instagram、場館官網、官方公告與活動彙整頁。</li>
+      <li>標示：攤位、食物、舞台表演、是否免費入場。</li>
+      <li>目前共 <b id="statTotal">–</b> 筆：市集 <b id="statMarket">–</b>、音樂演唱 <b id="statConcert">–</b>、免費入場 <b id="statFree">–</b>、超過一週 <b id="statLong">–</b>。</li>
+      <li>票價與時間以活動來源連結和主辦公告為準，出發前請再確認。</li>
+      <li>本頁代號：sodaysnei-kheventnote</li>
+    </ul></details>
   </footer>
 </div>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" crossorigin=""></script>
 <script>
 var DISTRICTS=["新興區","前金區","鹽埕區","鼓山區","旗津區","苓雅區","三民區","左營區","楠梓區","前鎮區","小港區","鳳山區","大寮區","林園區","仁武區","鳥松區","大樹區","大社區","岡山區","橋頭區","燕巢區","路竹區","阿蓮區","田寮區","湖內區","茄萣區","永安區","彌陀區","梓官區","旗山區","美濃區","六龜區","杉林區","內門區","甲仙區","桃源區","茂林區","那瑪夏區"];
 var CATS=["市集","音樂演唱","展覽藝文","節慶燈會","親子","美食","運動賽事","其他"];
-var COLORS={"市集":"#0e5a5a","音樂演唱":"#c24e2e","展覽藝文":"#5b4b9e","節慶燈會":"#b97a14","親子":"#2e7d4f","美食":"#a03d63","運動賽事":"#2b6cb0"};
+var COLORS={"市集":"#0f8078","音樂演唱":"#d2452a","展覽藝文":"#6a56c2","節慶燈會":"#b97a14","親子":"#4a8f2f","美食":"#c2417c","運動賽事":"#2b72c8","其他":"#6b7280"};
 var HOT=[
  {key:"美術館",name:"美術館・高美館",note:"鼓山區・市集與大展最密集",kw:["美術館","高美館"]},
  {key:"駁二",name:"駁二藝術特區",note:"鹽埕／鼓山・週末市集主場",kw:["駁二"]},
@@ -273,13 +288,14 @@ var EVENTS_FALLBACK=[
  {t:"《Mundo Pixar Experience》皮克斯世界巡迴展台灣站",s:"2026-12-18",e:"2027-04-18",time:"預約時段入場",v:"輕軌高雄展覽館站 C8 旁特設展館",d:"苓雅區",c:"展覽藝文",type:"longex",hours:"預約時段入場・開放時間依官方公告",closed:"每週二公休・除夕 2/5 公休（以官方公告為準）",stalls:false,food:false,stage:false,free:false,price:"預售單人 NT$850・雙人 NT$1,650",desc:"皮克斯世界巡迴展台灣站：10 個電影主題、13 個展間，1:1 還原經典場景，採預約時段入場。展館在輕軌高雄展覽館站 C8 旁特設展館。",src:"",srcName:"官方公告"},
  {t:"SKM Park 草衙 冬日童話世界",s:"2026-12-12",e:"2027-01-03",time:"冬季檔期・以官方公告為準",v:"SKM Park 草衙",d:"前鎮區",c:"親子",stalls:true,food:true,stage:false,free:null,desc:"小港周邊最近的熱門去處：SKM Park 草衙冬季主題活動，含寶可夢 30 週年場景。場館行政區為前鎮區（鄰近小港區），確切場次時間以 SKM Park 官方公告為準。",src:"",srcName:"SKM Park 官方公告"}
 ];
-var state={preset:"all",day:null,district:"all",cat:"all",free:false,stage:false,food:false,stalls:false,hot:null,theme:null,type:null,calMonth:"2026-12",hideLong:false};
+var LONG_DAYS=7,PAGE=20; // 自架版加入：超過一週就移到「長期展覽與活動」；列表一次顯示 20 筆
+function freshState(){return {preset:"week",day:null,offCat:{},offDist:{},free:false,stage:false,food:false,stalls:false,hot:null,calMonth:weekend()[0].slice(0,7),limit:PAGE};}
 // 自架版加入：「本週末」依台灣今天的日期自動計算（週日仍算當週）
 function ymd(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
 function twNow(){var n=new Date();return new Date(n.getTime()+(n.getTimezoneOffset()+480)*60000);}
-function weekend(){var d=twNow(),k=d.getDay();d.setDate(d.getDate()+(k===0?-1:6-k));var a=ymd(d);d.setDate(d.getDate()+1);return [a,ymd(d)];}
+function weekend(n){var d=twNow(),k=d.getDay();d.setDate(d.getDate()+(k===0?-1:6-k)+(n||0)*7);var a=ymd(d);d.setDate(d.getDate()+1);return [a,ymd(d)];}
 function rank(e,today){return e.e<today?2:(isLong(e)?1:0);} // 短期在前、長期其次、已結束最後
-function isLong(e){return daysOf(e)>14;}
+function isLong(e){return daysOf(e)>LONG_DAYS;}
 function daysOf(e){return Math.round((new Date(e.e+"T00:00:00")-new Date(e.s+"T00:00:00"))/86400000)+1;}
 function evType(e){if(e.type)return e.type;if(e.c==="音樂演唱")return "concert";if(e.c==="展覽藝文"&&daysOf(e)>31)return "longex";return null;}
 var WD=["日","一","二","三","四","五","六"];
@@ -289,41 +305,64 @@ function inPreset(e){
  if(state.day) return overlaps(e,state.day);
  if(state.preset==="all") return true;
  if(state.preset==="week"){var w=weekend();return e.e>=w[0]&&e.s<=w[1];}
+ if(state.preset==="next"){var x=weekend(1);return e.e>=x[0]&&e.s<=x[1];}
  return e.e>=state.preset+"-01"&&e.s<=state.preset+"-31";
 }
-function filtered(){
- return EVENTS.filter(function(e){
-  if(!inPreset(e))return false;
-  if(state.hideLong&&isLong(e))return false;
-  if(state.district!=="all"&&e.d!==state.district)return false;
-  if(state.cat!=="all"&&e.c!==state.cat)return false;
-  if(state.free&&e.free!==true)return false;
-  if(state.stage&&!e.stage)return false;
-  if(state.food&&!e.food)return false;
-  if(state.stalls&&!e.stalls)return false;
-  if(state.hot){var h=HOT.filter(function(x){return x.key===state.hot;})[0];var hay=e.t+e.v;if(!h.kw.some(function(k){return hay.indexOf(k)>=0;}))return false;}
-  if(state.theme&&!(e.themes&&e.themes.indexOf(state.theme)>=0))return false;
-  if(state.type&&evType(e)!==state.type)return false;
-  return true;
- }).sort(function(a,b){var t=ymd(twNow()),x=rank(a,t)-rank(b,t);if(x)return x;return a.s<b.s?-1:a.s>b.s?1:0;});
+// skip：計算勾選項目旁的筆數時，略過該項自己的條件（date／cat／dist）
+function match(e,skip){
+ if(skip!=="date"&&!inPreset(e))return false;
+ if(skip!=="cat"&&state.offCat[catOf(e)])return false;
+ if(skip!=="dist"&&state.offDist[e.d])return false;
+ if(state.free&&e.free!==true)return false;
+ if(state.stage&&!e.stage)return false;
+ if(state.food&&!e.food)return false;
+ if(state.stalls&&!e.stalls)return false;
+ if(state.hot&&!isHot(e,HOT.filter(function(x){return x.key===state.hot;})[0]))return false;
+ return true;
 }
+function catOf(e){return COLORS[e.c]?e.c:"其他";}
+function isHot(e,h){return (e.themes&&e.themes.indexOf(h.key)>=0)||h.kw.some(function(k){return (e.t+e.v).indexOf(k)>=0;});}
+function sorted(list){var t=ymd(twNow());return list.sort(function(a,b){return rank(a,t)-rank(b,t)||(a.s<b.s?-1:a.s>b.s?1:0);});}
+function filtered(long){return sorted(EVENTS.filter(function(e){return isLong(e)===!!long&&match(e);}));}
+function monthList(){var d=twNow(),o=[];d.setDate(1);for(var i=0;i<5;i++){o.push(ymd(d).slice(0,7));d.setMonth(d.getMonth()+1);}return o;}
+function monthName(m){return +m.slice(5)+" 月";}
+function dateName(){if(state.day)return fmt(state.day);return {week:"本週末",next:"下週末",all:"全部期間"}[state.preset]||monthName(state.preset);}
+function renderFilters(){
+ var w=weekend(),x=weekend(1),sh=function(a){return (+a.slice(5,7))+"/"+(+a.slice(8));};
+ var ps=[["week","本週末 "+sh(w[0])+"–"+sh(w[1])],["next","下週末 "+sh(x[0])+"–"+sh(x[1])]].concat(monthList().map(function(m){return [m,monthName(m)];}),[["all","全部期間"]]);
+ document.getElementById("dateChips").innerHTML=ps.map(function(q){var on=!state.day&&state.preset===q[0];return '<button type="button" class="chip'+(on?" on":"")+'" aria-pressed="'+on+'" data-preset="'+q[0]+'">'+q[1]+'</button>';}).join("")+(state.day?'<button type="button" class="chip on" id="dayChip" aria-label="取消只看 '+fmt(state.day)+'">只看 '+fmt(state.day)+' ✕</button>':"");
+ var count=function(kind,key){var m={};EVENTS.forEach(function(e){if(!isLong(e)&&match(e,kind)){var k=key(e);m[k]=(m[k]||0)+1;}});return m;};
+ var cn=count("cat",catOf),dn=count("dist",function(e){return e.d;}),has={};EVENTS.forEach(function(e){has[e.d]=1;});
+ var html=function(kind,keys,off,n){return keys.map(function(k){return '<label class="check'+(n[k]?"":" zero")+'"><input type="checkbox" data-kind="'+kind+'" value="'+k+'"'+(off[k]?"":" checked")+'>'+(kind==="cat"?'<i style="background:'+COLORS[k]+'"></i>':"")+'<span>'+k+' <small>'+(n[k]||0)+'</small></span></label>';}).join("");};
+ document.querySelectorAll("[data-checks]").forEach(function(b){var cat=b.dataset.checks==="cat";b.innerHTML=cat?html("cat",CATS,state.offCat,cn):html("dist",DISTRICTS.filter(function(d){return has[d];}),state.offDist,dn);});
+ document.getElementById("hotChips").innerHTML=HOT.map(function(h){var on=state.hot===h.key;return '<button type="button" class="chip'+(on?" on":"")+'" aria-pressed="'+on+'" title="'+h.note+'" data-hot="'+h.key+'">'+h.name+'</button>';}).join("");
+ document.querySelectorAll("[data-flag]").forEach(function(b){b.classList.toggle("on",state[b.dataset.flag]);b.setAttribute("aria-pressed",state[b.dataset.flag]);});
+ var nd=DISTRICTS.filter(function(d){return has[d]&&state.offDist[d];}).length,mn=(nd?1:0)+(state.hot?1:0)+["free","stage","food","stalls"].filter(function(k){return state[k];}).length;
+ document.getElementById("moreSum").textContent=mn?"已套用 "+mn+" 項":"";
+}
+// 重畫勾選清單後，把鍵盤焦點放回原本的項目
+function change(fn){return function(ev){var a=ev.target,box=a.closest&&a.closest("[data-checks]"),i=box?[].indexOf.call(document.querySelectorAll("[data-checks]"),box):-1,v=a.value;fn(ev);state.limit=PAGE;render();if(i>=0){var n=document.querySelectorAll("[data-checks]")[i].querySelector('input[value="'+v+'"]');if(n)n.focus({preventScroll:true});}};}
 function render(){
- var list=filtered();
- document.getElementById("statTotal").textContent=EVENTS.length;
- document.getElementById("statMarket").textContent=EVENTS.filter(function(e){return e.c==="市集";}).length;
- document.getElementById("statFree").textContent=EVENTS.filter(function(e){return e.free===true;}).length;
- document.getElementById("statConcert").textContent=EVENTS.filter(function(e){return evType(e)==="concert";}).length;
- document.getElementById("statLong").textContent=EVENTS.filter(function(e){return evType(e)==="longex";}).length;
- var active=(state.preset!=="all"?1:0)+(state.day?1:0)+(state.district!=="all"?1:0)+(state.cat!=="all"?1:0)+(state.free?1:0)+(state.stage?1:0)+(state.food?1:0)+(state.stalls?1:0)+(state.hot?1:0)+(state.theme?1:0)+(state.type?1:0);
- document.getElementById("statusLine").textContent="目前顯示 "+list.length+" 筆"+(active?"・已套用 "+active+" 項篩選":"・未套用篩選");
- document.getElementById("listCount").textContent=list.length+" 筆";
- document.getElementById("emptyBox").hidden=list.length>0;
- // district counts
- var m={}; list.forEach(function(e){m[e.d]=(m[e.d]||0)+1;});
- var dc=Object.keys(m).sort(function(a,b){return m[b]-m[a];});
- document.getElementById("distChips").innerHTML=dc.length?dc.map(function(d){return '<button class="chip'+(state.district===d?" on":"")+'" data-dist="'+d+'">'+d+" "+m[d]+" 筆</button>";}).join(""):'<span class="status">目前篩選沒有分布資料</span>';
- // cards
- document.getElementById("cards").innerHTML=list.map(function(e){
+ var list=filtered(),longs=filtered(true),$=function(i){return document.getElementById(i);};
+ $("statTotal").textContent=EVENTS.length;
+ $("statMarket").textContent=EVENTS.filter(function(e){return e.c==="市集";}).length;
+ $("statFree").textContent=EVENTS.filter(function(e){return e.free===true;}).length;
+ $("statConcert").textContent=EVENTS.filter(function(e){return e.c==="音樂演唱";}).length;
+ $("statLong").textContent=EVENTS.filter(isLong).length;
+ renderFilters();
+ var label=dateName()+"・"+list.length+" 筆";
+ $("statusLine").textContent="符合條件 "+label;
+ $("listCount").textContent=label;$("mapCount").textContent=label;$("longCount").textContent=longs.length;
+ var noCat=CATS.every(function(c){return state.offCat[c];}),noDist=EVENTS.length&&EVENTS.every(function(e){return state.offDist[e.d];});
+ $("emptyBox").hidden=list.length>0;
+ $("emptyBox").textContent=noCat?"目前沒有勾選任何類別。勾選想看的類別，或按「全選」。":noDist?"目前沒有勾選任何行政區。勾選想看的地區，或按「全選」。":"這個組合目前沒有一週內的活動。換個日期、多勾幾個類別，或看下方的長期展覽。";
+ $("cards").innerHTML=list.slice(0,state.limit).map(cardHtml).join("");
+ $("longCards").innerHTML=longs.map(cardHtml).join("");
+ var left=list.length-state.limit;$("moreBtn").hidden=left<=0;$("moreBtn").textContent="再顯示 "+Math.min(left,PAGE)+" 筆（還有 "+left+" 筆）";
+ updateMap(list);
+ renderCal();
+}
+function cardHtml(e){
   var d=new Date(e.s+"T00:00:00"); var col=COLORS[e.c]||"#666";
   var badges='<span class="badge" style="background:'+col+';color:#fff">'+e.c+"</span>";
   var et=evType(e);
@@ -342,20 +381,10 @@ function render(){
   if(et==="longex")detail='<div class="detail"><div><b>展期</b>'+range+'・共 '+daysOf(e)+' 天</div><div><b>開放時間</b>'+(e.hours||e.time||"依場館公告")+'</div>'+(e.closed?'<div><b>公休提醒</b>'+e.closed+'</div>':"")+(e.price?'<div><b>票價</b>'+e.price+'</div>':"")+'</div>';
   var mapq=encodeURIComponent(e.v+" 高雄市"+e.d);
   return '<li class="card" id="ev-'+e._i+'"><div class="card-top"><div class="datebox" style="background:'+col+'"><div class="m">'+(d.getMonth()+1)+'月</div><div class="d">'+d.getDate()+'</div><div class="w">週'+WD[d.getDay()]+'</div></div><div><h3>'+e.t+'</h3><p class="meta">'+range+(e.time?"・"+e.time:"")+"<br>"+e.v+"・"+e.d+'</p></div></div><div class="badges">'+badges+'</div>'+detail+'<p class="desc">'+e.desc+'</p><div class="links">'+(e.src?'<a href="'+e.src+'" target="_blank" rel="noopener">來源：'+e.srcName+'</a>':"<span>來源："+e.srcName+"</span>")+'<a href="https://www.google.com/maps/search/?api=1&query='+mapq+'" target="_blank" rel="noopener">Google 地圖</a>'+(e.lat?'<button class="maplink" type="button" data-fly="'+e._i+'">在地圖上看</button>':'')+'</div></li>';
- }).join("");
- updateMap(list);
- document.querySelectorAll("[data-fly]").forEach(function(b){b.onclick=function(){flyTo(+b.dataset.fly);};});
- // calendar
- renderCal();
- // hot active state
- document.querySelectorAll(".hot-card").forEach(function(b){b.classList.toggle("on",b.dataset.hot===state.hot);});
- var fs=document.getElementById("filterSum");if(fs)fs.textContent=(active?"已套用 "+active+" 個條件・":"")+"顯示 "+list.length+" 筆";
- var lc=document.getElementById("longCount");if(lc)lc.textContent=EVENTS.filter(isLong).length;
- document.querySelectorAll("[data-dist]").forEach(function(b){b.onclick=function(){state.district=state.district===b.dataset.dist?"all":b.dataset.dist;document.getElementById("districtSel").value=state.district;render();};});
 }
 function renderCal(){
- var months=["2026-12","2027-01","2027-02","2027-03","2027-04"];
- document.getElementById("calMonths").innerHTML=months.map(function(mm){return '<button data-m="'+mm+'" class="'+(mm===state.calMonth?"on":"")+'">'+mm.slice(5)+'月</button>';}).join("");
+ var months=monthList();
+ document.getElementById("calMonths").innerHTML=months.map(function(mm){return '<button data-m="'+mm+'" type="button" class="'+(mm===state.calMonth?"on":"")+'">'+(+mm.slice(5))+'月</button>';}).join("");
  document.querySelectorAll("[data-m]").forEach(function(b){b.onclick=function(){state.calMonth=b.dataset.m;render();};});
  var parts=state.calMonth.split("-");var y=+parts[0],mo=+parts[1];
  document.getElementById("calTitle").textContent=y+" 年 "+mo+" 月活動表";
@@ -363,30 +392,32 @@ function renderCal(){
  var html=WD.map(function(w){return '<div class="wd">週'+w+"</div>";}).join("");
  for(var i=0;i<pad;i++)html+="<div></div>";
  // counts based on all filters except day
- var savedDay=state.day; state.day=null; var base=filtered(); state.day=savedDay;
+ var base=EVENTS.filter(function(e){return !isLong(e)&&match(e,"date");});
  for(var dnum=1;dnum<=days;dnum++){
    var ds=state.calMonth+"-"+String(dnum).padStart(2,"0");
    var n=base.filter(function(e){return overlaps(e,ds);}).length;
    html+='<button data-day="'+ds+'" class="'+(n?"has":"")+(state.day===ds?" sel":"")+'">'+dnum+(n?"<small>"+n+" 筆</small>":"<small>&nbsp;</small>")+"</button>";
  }
  document.getElementById("calGrid").innerHTML=html;
- document.querySelectorAll("[data-day]").forEach(function(b){b.onclick=function(){state.day=state.day===b.dataset.day?null:b.dataset.day;render();};});
+ document.querySelectorAll("[data-day]").forEach(function(b){b.onclick=function(){state.day=state.day===b.dataset.day?null:b.dataset.day;state.limit=PAGE;render();};});
 }
-// init controls
-var ds=document.getElementById("districtSel"); DISTRICTS.forEach(function(d){var o=document.createElement("option");o.value=d;o.textContent=d;ds.appendChild(o);});
-var cs=document.getElementById("catSel"); CATS.forEach(function(c){var o=document.createElement("option");o.value=c;o.textContent=c;cs.appendChild(o);});
-function renderHot(){
-document.getElementById("hotGrid").innerHTML=HOT.map(function(h){var n=EVENTS.filter(function(e){return h.kw.some(function(k){return (e.t+e.v).indexOf(k)>=0;});}).length;return '<button class="hot-card" title="'+h.note+'" data-hot="'+h.key+'"><b>'+h.name+'（'+n+' 筆）</b><span>'+h.note+'</span></button>';}).join("");
-document.querySelectorAll(".hot-card").forEach(function(b){b.onclick=function(){state.hot=state.hot===b.dataset.hot?null:b.dataset.hot;render();};});
-}
-document.querySelectorAll("[data-preset]").forEach(function(b){b.onclick=function(){state.preset=b.dataset.preset;state.day=null;document.querySelectorAll("[data-preset]").forEach(function(x){x.classList.toggle("on",x===b);});render();};});
-document.querySelectorAll("[data-theme]").forEach(function(b){b.onclick=function(){state.theme=state.theme===b.dataset.theme?null:b.dataset.theme;document.querySelectorAll("[data-theme]").forEach(function(x){x.classList.toggle("on",x.dataset.theme===state.theme);});render();};});
-document.querySelectorAll("[data-type]").forEach(function(b){b.onclick=function(){state.type=state.type===b.dataset.type?null:b.dataset.type;document.querySelectorAll("[data-type]").forEach(function(x){x.classList.toggle("on",x.dataset.type===state.type);});render();};});
-ds.onchange=function(){state.district=ds.value;render();};
-cs.onchange=function(){state.cat=cs.value;render();};
-function toggle(id,key){document.getElementById(id).onclick=function(){state[key]=!state[key];this.classList.toggle("on",state[key]);render();};}
-toggle("fFree","free");toggle("fStage","stage");toggle("fFood","food");toggle("fStalls","stalls");
-document.getElementById("clearBtn").onclick=function(){state={preset:"all",day:null,district:"all",cat:"all",free:false,stage:false,food:false,stalls:false,hot:null,theme:null,type:null,calMonth:state.calMonth,hideLong:state.hideLong};ds.value="all";cs.value="all";["fFree","fStage","fFood","fStalls"].forEach(function(i){document.getElementById(i).classList.remove("on");});document.querySelectorAll("[data-preset]").forEach(function(x){x.classList.toggle("on",x.dataset.preset==="all");});document.querySelectorAll("[data-theme],[data-type]").forEach(function(x){x.classList.remove("on");});render();};
+// 自架版加入：篩選操作（列表、活動表、地圖共用同一個 state）
+var state=freshState();
+document.addEventListener("click",function(ev){
+ var b=ev.target.closest("button");if(!b)return;var d=b.dataset;
+ if(d.fly!==undefined){flyTo(+d.fly);return;}
+ if(b.id==="moreBtn"){state.limit+=PAGE;render();return;}
+ if(d.preset){state.preset=d.preset;state.day=null;state.calMonth=d.preset==="week"?weekend()[0].slice(0,7):d.preset==="next"?weekend(1)[0].slice(0,7):d.preset==="all"?state.calMonth:d.preset;}
+ else if(b.id==="dayChip")state.day=null;
+ else if(d.all)state[d.all==="cat"?"offCat":"offDist"]={};
+ else if(d.none){var o={};(d.none==="cat"?CATS:DISTRICTS).forEach(function(k){o[k]=1;});state[d.none==="cat"?"offCat":"offDist"]=o;}
+ else if(d.hot)state.hot=state.hot===d.hot?null:d.hot;
+ else if(d.flag)state[d.flag]=!state[d.flag];
+ else if(b.id==="clearBtn")state=freshState();
+ else return;
+ state.limit=PAGE;render();
+});
+document.addEventListener("change",function(ev){if(ev.target.dataset&&ev.target.dataset.kind)change(function(){var t=ev.target,o=state[t.dataset.kind==="cat"?"offCat":"offDist"];if(t.checked)delete o[t.value];else o[t.value]=1;})(ev);});
 var queue=[];
 document.getElementById("linkForm").onsubmit=function(ev){
  ev.preventDefault();
@@ -402,7 +433,7 @@ document.getElementById("linkForm").onsubmit=function(ev){
   var fd=new URLSearchParams();fd.append("entry.876680255",u);if(name)fd.append("entry.766970504",name);
   var btn=ev.target.querySelector("button");btn.disabled=true;msg.textContent="送出中…";
   fetch("https://docs.google.com/forms/d/e/1FAIpQLSeIAgA1StGtC5zTtSKrpUaGAnCk4AzZ51BJJjMDujkJynzajg/formResponse",{method:"POST",mode:"no-cors",body:fd})
-  .then(function(){queue.unshift({u:u,name:name});msg.textContent="收到了，已送進投稿佇列，將在下次每日更新（早上 08:00）統一抓取、去重後上架。";document.getElementById("linkUrl").value="";
+  .then(function(){queue.unshift({u:u,name:name});msg.textContent="收到了，已送進投稿佇列，將在下次每日更新統一抓取、去重後上架。";document.getElementById("linkUrl").value="";
     document.getElementById("queueList").innerHTML=queue.map(function(q){return "<li>已送出・待下次每日更新處理・"+q.u+(q.name?"・投稿："+q.name:"")+"</li>";}).join("");})
   .catch(function(){msg.textContent="送出失敗，可能是網路問題，請稍後再試。";})
   .then(function(){btn.disabled=false;});
@@ -420,7 +451,7 @@ function pinImage(color){
  x.beginPath();x.arc(w/2,14*r,4.5*r,0,Math.PI*2);x.fillStyle="#fff";x.fill();
  return {width:w,height:h,data:x.getImageData(0,0,w,h).data};
 }
-function toGeo(list){return {type:"FeatureCollection",features:list.filter(function(e){return e.lat!=null;}).map(function(e){return {type:"Feature",properties:{i:e._i,c:COLORS[e.c]?e.c:"其他"},geometry:{type:"Point",coordinates:[e.lng,e.lat]}};})};}
+function toGeo(list){return {type:"FeatureCollection",features:list.filter(function(e){return e.lat!=null;}).map(function(e){return {type:"Feature",properties:{i:e._i,c:catOf(e)},geometry:{type:"Point",coordinates:[e.lng,e.lat]}};})};}
 function initMap(){
  var el=document.getElementById("map");
  if(!window.maplibregl){el.innerHTML='<p class="status" style="padding:16px">地圖載入失敗，請檢查網路後重新整理。</p>';return;}
@@ -433,24 +464,23 @@ function initMap(){
   // 地名改用中文
   map.getStyle().layers.forEach(function(l){if(l.layout&&l.layout["text-field"]&&l.type==="symbol"&&l.id.indexOf("shield")<0){try{map.setLayoutProperty(l.id,"text-field",["coalesce",["get","name:zh-Hant"],["get","name:zh"],["get","name"]]);}catch(err){}}});
   Object.keys(COLORS).forEach(function(k){map.addImage("pin-"+k,pinImage(COLORS[k]),{pixelRatio:2});});
-  map.addImage("pin-其他",pinImage("#e0475b"),{pixelRatio:2});
-  map.addSource("ev",{type:"geojson",data:toGeo([]),cluster:true,clusterRadius:42,clusterMaxZoom:20});
-  map.addLayer({id:"cl",type:"circle",source:"ev",filter:["has","point_count"],paint:{"circle-color":"#e0475b","circle-opacity":.92,"circle-radius":["step",["get","point_count"],15,5,19,15,24],"circle-stroke-width":3,"circle-stroke-color":"#fff"}});
-  map.addLayer({id:"cl-n",type:"symbol",source:"ev",filter:["has","point_count"],layout:{"text-field":["get","point_count_abbreviated"],"text-font":["Noto Sans Bold"],"text-size":13,"text-allow-overlap":true},paint:{"text-color":"#fff"}});
+   map.addSource("ev",{type:"geojson",data:toGeo([]),cluster:true,clusterRadius:30,clusterMaxZoom:20});
+  map.addLayer({id:"cl",type:"circle",source:"ev",filter:["has","point_count"],paint:{"circle-color":"#3d4b47","circle-opacity":.9,"circle-radius":["step",["get","point_count"],12,5,14,15,17],"circle-stroke-width":2,"circle-stroke-color":"#fff"}});
+  map.addLayer({id:"cl-n",type:"symbol",source:"ev",filter:["has","point_count"],layout:{"text-field":["get","point_count_abbreviated"],"text-font":["Noto Sans Bold"],"text-size":12,"text-allow-overlap":true},paint:{"text-color":"#fff"}});
   map.addLayer({id:"pt",type:"symbol",source:"ev",filter:["!",["has","point_count"]],layout:{"icon-image":["concat","pin-",["get","c"]],"icon-anchor":"bottom","icon-allow-overlap":true,"icon-ignore-placement":true}});
   map.on("click","cl",function(ev){var f=ev.features[0];var src=map.getSource("ev"),id=f.properties.cluster_id;src.getClusterExpansionZoom(id).then(function(z){if(z>17){src.getClusterLeaves(id,200,0).then(function(ls){openList(ls.map(function(l){return byI[l.properties.i];}),f.geometry.coordinates);});return;}map.easeTo({center:f.geometry.coordinates,zoom:Math.min(z+0.3,17),duration:500});});});
   map.on("click","pt",function(ev){openPop(byI[ev.features[0].properties.i]);});
   ["cl","pt"].forEach(function(id){map.on("mouseenter",id,function(){map.getCanvas().style.cursor="pointer";});map.on("mouseleave",id,function(){map.getCanvas().style.cursor="";});});
   mapReady=true; if(pendingList){var l=pendingList;pendingList=null;updateMap(l,true);}
  });
- document.getElementById("mapReset").onclick=function(){updateMap(filtered(),true);};
+ document.getElementById("mapReset").onclick=function(){updateMap(filtered(),true,true);};
 }
 function popHtml(e){var range=e.s===e.e?fmt(e.s):fmt(e.s)+" – "+fmt(e.e);return '<div class="pop"><h4>'+e.t+'</h4><p>'+range+'<br>'+e.v+'</p><button type="button" onclick="showCard('+e._i+')">看活動詳情</button></div>';}
 // 自架版加入：同一地點有多場活動時列出清單
 function openList(es,at){var t=ymd(twNow());es.sort(function(a,b){return rank(a,t)-rank(b,t)||(a.s<b.s?-1:1);});
  if(popup)popup.remove();popup=new maplibregl.Popup({offset:[0,-16],maxWidth:"280px",closeButton:true}).setLngLat(at).setHTML('<div class="pop"><h4>這裡有 '+es.length+' 場活動</h4><div class="poplist">'+es.map(function(e){return '<a onclick="showCard('+e._i+')"><b>'+(e.s===e.e?fmt(e.s):fmt(e.s)+" – "+fmt(e.e))+'</b>'+e.t+'</a>';}).join("")+'</div></div>').addTo(map);}
 function openPop(e){if(!e)return;if(popup)popup.remove();popup=new maplibregl.Popup({offset:[0,-36],maxWidth:"250px",closeButton:true}).setLngLat([e.lng,e.lat]).setHTML(popHtml(e)).addTo(map);}
-function updateMap(list,force){
+function updateMap(list,force,fitAll){
  byI={};EVENTS.forEach(function(e){byI[e._i]=e;});
  if(!map)return; if(!mapReady){pendingList=list;return;}
  var key=list.map(function(e){return e._i;}).join(",");
@@ -458,15 +488,17 @@ function updateMap(list,force){
  if(popup){popup.remove();popup=null;}
  map.getSource("ev").setData(toGeo(list));
  var pts=list.filter(function(e){return e.lat!=null;});
- if(list.length===EVENTS.length)map.flyTo({center:[120.318,22.648],zoom:window.innerWidth<640?10.4:11.2,duration:700});
+ // 多數活動在市區時就看市區，不被少數偏遠活動拉太遠；「看全部圖釘」才顯示全部
+ var city=pts.filter(function(e){return e.lat>22.56&&e.lat<22.72&&e.lng>120.25&&e.lng<120.39;});
+ if(!pts.length||(!fitAll&&pts.length>5&&city.length>=pts.length*.6))map.flyTo({center:[120.318,22.648],zoom:window.innerWidth<640?10.4:11.2,duration:700});
  else if(pts.length===1)map.flyTo({center:[pts[0].lng,pts[0].lat],zoom:15,duration:700});
  else if(pts.length){var b=new maplibregl.LngLatBounds();pts.forEach(function(e){b.extend([e.lng,e.lat]);});map.fitBounds(b,{padding:50,maxZoom:15,duration:700});}
 }
 function flyTo(i){var e=byI[i];if(!e||!mapReady)return;document.getElementById("map").scrollIntoView({behavior:"smooth",block:"center"});map.once("moveend",function(){openPop(e);});map.flyTo({center:[e.lng,e.lat],zoom:16.5,duration:900});}
-function showCard(i){var c=document.getElementById("ev-"+i);if(!c)return;c.scrollIntoView({behavior:"smooth",block:"center"});c.classList.add("flash");setTimeout(function(){c.classList.remove("flash");},1600);}
+function showCard(i){var c=document.getElementById("ev-"+i);if(!c&&filtered().some(function(e){return e._i===i;})){state.limit=1e4;render();c=document.getElementById("ev-"+i);}if(!c)return;if(isLong(byI[i]))document.getElementById("longFold").open=true;c.scrollIntoView({behavior:"smooth",block:"center"});c.classList.add("flash");setTimeout(function(){c.classList.remove("flash");},1600);}
 // 自架版加入：讀取 data/events.json
-document.getElementById("hideLong").onchange=function(){state.hideLong=this.checked;render();};
-if(window.innerWidth<640){document.getElementById("hotFold").removeAttribute("open");document.getElementById("filterFold").removeAttribute("open");}
+
+if(window.innerWidth<860)document.getElementById("calFold").removeAttribute("open");
 // 自架版加入：統一類別名稱，並合併 data/events-extra.json（同日期且名稱相近的只留 Muse 那筆）
 function normT(t){return t.replace(/20\d\d/g,"").replace(/[^0-9a-z\u4e00-\u9fff]/gi,"").toLowerCase();}
 function sameEvent(a,b){
@@ -485,7 +517,7 @@ fetch("data/events.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;r
    .then(function(x){return mergeExtra(main,x.events||[]);},function(){return main;});})
  .then(function(all){setEvents(all);})
  .catch(function(){setEvents(EVENTS_FALLBACK);})
- .then(function(){renderHot();render();});
+ .then(function(){render();});
 </script>
 <!-- 自架版加入：浮動贊助按鈕與離線支援 -->
 <a class="coffee-btn coffee-fab" href="https://portaly.cc/sodaysnei/support" target="_blank" rel="noopener" aria-label="抖內一杯咖啡">☕ 好用抖內</a>
