@@ -112,6 +112,7 @@ footer{margin-top:28px;font-size:12px;color:var(--dim);line-height:1.8;border-to
 .maplibregl-popup-content{padding:12px 14px;border-radius:12px;color:#1d2b27;font-family:"Noto Sans TC",system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.18)}
 .maplibregl-popup-close-button{font-size:18px;padding:0 6px;color:#5c6f68}
 .pop h4{margin:0 18px 4px 0;font-size:14px;line-height:1.4}.pop p{margin:0 0 6px;font-size:12px;color:#5c6f68}
+.poplist{max-height:140px;overflow:auto}.poplist a{display:block;padding:6px 0;border-top:1px solid #e3e8e6;font-size:13px;line-height:1.4;color:#1c2b27;cursor:pointer}.poplist b{display:block;font-size:11px;font-weight:600;color:#5c6f68}
 .pop button{border:0;background:#0e5a5a;color:#fff;border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer;min-height:0}
 .map-hint{position:absolute;left:10px;bottom:10px;background:rgba(255,255,255,.9);color:#1d2b27;font-size:11px;padding:3px 8px;border-radius:999px;pointer-events:none}
 /* 自架版加入：可收合區塊 */
@@ -242,8 +243,8 @@ details.fold[open] .fold-sum.only-closed{display:none}
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" crossorigin=""></script>
 <script>
 var DISTRICTS=["新興區","前金區","鹽埕區","鼓山區","旗津區","苓雅區","三民區","左營區","楠梓區","前鎮區","小港區","鳳山區","大寮區","林園區","仁武區","鳥松區","大樹區","大社區","岡山區","橋頭區","燕巢區","路竹區","阿蓮區","田寮區","湖內區","茄萣區","永安區","彌陀區","梓官區","旗山區","美濃區","六龜區","杉林區","內門區","甲仙區","桃源區","茂林區","那瑪夏區"];
-var CATS=["市集","音樂演唱","展覽藝文","節慶燈會","親子","美食"];
-var COLORS={"市集":"#0e5a5a","音樂演唱":"#c24e2e","展覽藝文":"#5b4b9e","節慶燈會":"#b97a14","親子":"#2e7d4f","美食":"#a03d63"};
+var CATS=["市集","音樂演唱","展覽藝文","節慶燈會","親子","美食","運動賽事","其他"];
+var COLORS={"市集":"#0e5a5a","音樂演唱":"#c24e2e","展覽藝文":"#5b4b9e","節慶燈會":"#b97a14","親子":"#2e7d4f","美食":"#a03d63","運動賽事":"#2b6cb0"};
 var HOT=[
  {key:"美術館",name:"美術館・高美館",note:"鼓山區・市集與大展最密集",kw:["美術館","高美館"]},
  {key:"駁二",name:"駁二藝術特區",note:"鹽埕／鼓山・週末市集主場",kw:["駁二"]},
@@ -273,6 +274,11 @@ var EVENTS_FALLBACK=[
  {t:"SKM Park 草衙 冬日童話世界",s:"2026-12-12",e:"2027-01-03",time:"冬季檔期・以官方公告為準",v:"SKM Park 草衙",d:"前鎮區",c:"親子",stalls:true,food:true,stage:false,free:null,desc:"小港周邊最近的熱門去處：SKM Park 草衙冬季主題活動，含寶可夢 30 週年場景。場館行政區為前鎮區（鄰近小港區），確切場次時間以 SKM Park 官方公告為準。",src:"",srcName:"SKM Park 官方公告"}
 ];
 var state={preset:"all",day:null,district:"all",cat:"all",free:false,stage:false,food:false,stalls:false,hot:null,theme:null,type:null,calMonth:"2026-12",hideLong:false};
+// 自架版加入：「本週末」依台灣今天的日期自動計算（週日仍算當週）
+function ymd(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
+function twNow(){var n=new Date();return new Date(n.getTime()+(n.getTimezoneOffset()+480)*60000);}
+function weekend(){var d=twNow(),k=d.getDay();d.setDate(d.getDate()+(k===0?-1:6-k));var a=ymd(d);d.setDate(d.getDate()+1);return [a,ymd(d)];}
+function rank(e,today){return e.e<today?2:(isLong(e)?1:0);} // 短期在前、長期其次、已結束最後
 function isLong(e){return daysOf(e)>14;}
 function daysOf(e){return Math.round((new Date(e.e+"T00:00:00")-new Date(e.s+"T00:00:00"))/86400000)+1;}
 function evType(e){if(e.type)return e.type;if(e.c==="音樂演唱")return "concert";if(e.c==="展覽藝文"&&daysOf(e)>31)return "longex";return null;}
@@ -282,7 +288,7 @@ function overlaps(e,day){return e.s<=day&&e.e>=day;}
 function inPreset(e){
  if(state.day) return overlaps(e,state.day);
  if(state.preset==="all") return true;
- if(state.preset==="week") return e.e>="2026-12-12"&&e.s<="2026-12-13";
+ if(state.preset==="week"){var w=weekend();return e.e>=w[0]&&e.s<=w[1];}
  return e.e>=state.preset+"-01"&&e.s<=state.preset+"-31";
 }
 function filtered(){
@@ -299,7 +305,7 @@ function filtered(){
   if(state.theme&&!(e.themes&&e.themes.indexOf(state.theme)>=0))return false;
   if(state.type&&evType(e)!==state.type)return false;
   return true;
- }).sort(function(a,b){return a.s<b.s?-1:1;});
+ }).sort(function(a,b){var t=ymd(twNow()),x=rank(a,t)-rank(b,t);if(x)return x;return a.s<b.s?-1:a.s>b.s?1:0;});
 }
 function render(){
  var list=filtered();
@@ -428,11 +434,11 @@ function initMap(){
   map.getStyle().layers.forEach(function(l){if(l.layout&&l.layout["text-field"]&&l.type==="symbol"&&l.id.indexOf("shield")<0){try{map.setLayoutProperty(l.id,"text-field",["coalesce",["get","name:zh-Hant"],["get","name:zh"],["get","name"]]);}catch(err){}}});
   Object.keys(COLORS).forEach(function(k){map.addImage("pin-"+k,pinImage(COLORS[k]),{pixelRatio:2});});
   map.addImage("pin-其他",pinImage("#e0475b"),{pixelRatio:2});
-  map.addSource("ev",{type:"geojson",data:toGeo([]),cluster:true,clusterRadius:42,clusterMaxZoom:15});
+  map.addSource("ev",{type:"geojson",data:toGeo([]),cluster:true,clusterRadius:42,clusterMaxZoom:20});
   map.addLayer({id:"cl",type:"circle",source:"ev",filter:["has","point_count"],paint:{"circle-color":"#e0475b","circle-opacity":.92,"circle-radius":["step",["get","point_count"],15,5,19,15,24],"circle-stroke-width":3,"circle-stroke-color":"#fff"}});
   map.addLayer({id:"cl-n",type:"symbol",source:"ev",filter:["has","point_count"],layout:{"text-field":["get","point_count_abbreviated"],"text-font":["Noto Sans Bold"],"text-size":13,"text-allow-overlap":true},paint:{"text-color":"#fff"}});
   map.addLayer({id:"pt",type:"symbol",source:"ev",filter:["!",["has","point_count"]],layout:{"icon-image":["concat","pin-",["get","c"]],"icon-anchor":"bottom","icon-allow-overlap":true,"icon-ignore-placement":true}});
-  map.on("click","cl",function(ev){var f=ev.features[0];map.getSource("ev").getClusterExpansionZoom(f.properties.cluster_id).then(function(z){map.easeTo({center:f.geometry.coordinates,zoom:Math.min(z+0.3,17),duration:500});});});
+  map.on("click","cl",function(ev){var f=ev.features[0];var src=map.getSource("ev"),id=f.properties.cluster_id;src.getClusterExpansionZoom(id).then(function(z){if(z>17){src.getClusterLeaves(id,200,0).then(function(ls){openList(ls.map(function(l){return byI[l.properties.i];}),f.geometry.coordinates);});return;}map.easeTo({center:f.geometry.coordinates,zoom:Math.min(z+0.3,17),duration:500});});});
   map.on("click","pt",function(ev){openPop(byI[ev.features[0].properties.i]);});
   ["cl","pt"].forEach(function(id){map.on("mouseenter",id,function(){map.getCanvas().style.cursor="pointer";});map.on("mouseleave",id,function(){map.getCanvas().style.cursor="";});});
   mapReady=true; if(pendingList){var l=pendingList;pendingList=null;updateMap(l,true);}
@@ -440,6 +446,9 @@ function initMap(){
  document.getElementById("mapReset").onclick=function(){updateMap(filtered(),true);};
 }
 function popHtml(e){var range=e.s===e.e?fmt(e.s):fmt(e.s)+" – "+fmt(e.e);return '<div class="pop"><h4>'+e.t+'</h4><p>'+range+'<br>'+e.v+'</p><button type="button" onclick="showCard('+e._i+')">看活動詳情</button></div>';}
+// 自架版加入：同一地點有多場活動時列出清單
+function openList(es,at){var t=ymd(twNow());es.sort(function(a,b){return rank(a,t)-rank(b,t)||(a.s<b.s?-1:1);});
+ if(popup)popup.remove();popup=new maplibregl.Popup({offset:[0,-16],maxWidth:"280px",closeButton:true}).setLngLat(at).setHTML('<div class="pop"><h4>這裡有 '+es.length+' 場活動</h4><div class="poplist">'+es.map(function(e){return '<a onclick="showCard('+e._i+')"><b>'+(e.s===e.e?fmt(e.s):fmt(e.s)+" – "+fmt(e.e))+'</b>'+e.t+'</a>';}).join("")+'</div></div>').addTo(map);}
 function openPop(e){if(!e)return;if(popup)popup.remove();popup=new maplibregl.Popup({offset:[0,-36],maxWidth:"250px",closeButton:true}).setLngLat([e.lng,e.lat]).setHTML(popHtml(e)).addTo(map);}
 function updateMap(list,force){
  byI={};EVENTS.forEach(function(e){byI[e._i]=e;});
@@ -458,10 +467,23 @@ function showCard(i){var c=document.getElementById("ev-"+i);if(!c)return;c.scrol
 // 自架版加入：讀取 data/events.json
 document.getElementById("hideLong").onchange=function(){state.hideLong=this.checked;render();};
 if(window.innerWidth<640){document.getElementById("hotFold").removeAttribute("open");document.getElementById("filterFold").removeAttribute("open");}
-function setEvents(arr){EVENTS=arr;EVENTS.forEach(function(e,i){e._i=i;});}
+// 自架版加入：統一類別名稱，並合併 data/events-extra.json（同日期且名稱相近的只留 Muse 那筆）
+function normT(t){return t.replace(/20\d\d/g,"").replace(/[^0-9a-z\u4e00-\u9fff]/gi,"").toLowerCase();}
+function sameEvent(a,b){
+ if(a.s!==b.s)return false;
+ var x=normT(a.t),y=normT(b.t);if(x.length>y.length){var t=x;x=y;y=t;}
+ var need=Math.max(4,Math.ceil(x.length*0.6));
+ for(var i=0;i+need<=x.length;i++)if(y.indexOf(x.substr(i,need))>=0)return true;
+ return x===y;
+}
+function mergeExtra(main,extra){return main.concat(extra.filter(function(e){return !main.some(function(m){return sameEvent(m,e);});}));}
+function setEvents(arr){EVENTS=arr;EVENTS.forEach(function(e){if(e.c==="音樂")e.c="音樂演唱";});EVENTS.forEach(function(e,i){e._i=i;});}
 initMap();
 fetch("data/events.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.json();})
- .then(function(j){setEvents(Array.isArray(j)?j:j.events);})
+ .then(function(j){var main=Array.isArray(j)?j:j.events;
+  return fetch("data/events-extra.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.json();})
+   .then(function(x){return mergeExtra(main,x.events||[]);},function(){return main;});})
+ .then(function(all){setEvents(all);})
  .catch(function(){setEvents(EVENTS_FALLBACK);})
  .then(function(){renderHot();render();});
 </script>
