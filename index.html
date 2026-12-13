@@ -322,8 +322,13 @@ function match(e,skip){
 }
 function catOf(e){return COLORS[e.c]?e.c:"其他";}
 function isHot(e,h){return (e.themes&&e.themes.indexOf(h.key)>=0)||h.kw.some(function(k){return (e.t+e.v).indexOf(k)>=0;});}
-function sorted(list){var t=ymd(twNow());return list.sort(function(a,b){return rank(a,t)-rank(b,t)||(a.s<b.s?-1:a.s>b.s?1:0);});}
-function filtered(long){return sorted(EVENTS.filter(function(e){return isLong(e)===!!long&&match(e);}));}
+// 活動列表排序：市集 → 演唱會、運動賽事 → 節慶、親子等 → 展演；同類裡天數短的在前，再比日期；已結束的排最後
+var CAT_ORDER={"市集":0,"音樂演唱":1,"運動賽事":1,"展覽藝文":3};
+function catRank(e){var r=CAT_ORDER[catOf(e)];return r===undefined?2:r;}
+function byDate(a,b){return a.s<b.s?-1:a.s>b.s?1:0;}
+function compare(a,b){var t=ymd(twNow());return rank(a,t)-rank(b,t)||catRank(a)-catRank(b)||daysOf(a)-daysOf(b)||byDate(a,b);}
+function compareLong(a,b){var t=ymd(twNow());return rank(a,t)-rank(b,t)||byDate(a,b);}
+function filtered(long){return EVENTS.filter(function(e){return isLong(e)===!!long&&match(e);}).sort(long?compareLong:compare);}
 function monthList(){var d=twNow(),o=[];d.setDate(1);for(var i=0;i<5;i++){o.push(ymd(d).slice(0,7));d.setMonth(d.getMonth()+1);}return o;}
 function monthName(m){return +m.slice(5)+" 月";}
 function dateName(){if(state.day)return fmt(state.day);return {week:"本週末",next:"下週末",all:"全部期間"}[state.preset]||monthName(state.preset);}
@@ -477,7 +482,7 @@ function initMap(){
 }
 function popHtml(e){var range=e.s===e.e?fmt(e.s):fmt(e.s)+" – "+fmt(e.e);return '<div class="pop"><h4>'+e.t+'</h4><p>'+range+'<br>'+e.v+'</p><button type="button" onclick="showCard('+e._i+')">看活動詳情</button></div>';}
 // 自架版加入：同一地點有多場活動時列出清單
-function openList(es,at){var t=ymd(twNow());es.sort(function(a,b){return rank(a,t)-rank(b,t)||(a.s<b.s?-1:1);});
+function openList(es,at){es.sort(compare);
  if(popup)popup.remove();popup=new maplibregl.Popup({offset:[0,-16],maxWidth:"280px",closeButton:true}).setLngLat(at).setHTML('<div class="pop"><h4>這裡有 '+es.length+' 場活動</h4><div class="poplist">'+es.map(function(e){return '<a onclick="showCard('+e._i+')"><b>'+(e.s===e.e?fmt(e.s):fmt(e.s)+" – "+fmt(e.e))+'</b>'+e.t+'</a>';}).join("")+'</div></div>').addTo(map);}
 function openPop(e){if(!e)return;if(popup)popup.remove();popup=new maplibregl.Popup({offset:[0,-36],maxWidth:"250px",closeButton:true}).setLngLat([e.lng,e.lat]).setHTML(popHtml(e)).addTo(map);}
 function updateMap(list,force,fitAll){

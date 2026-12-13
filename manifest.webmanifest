@@ -1,7 +1,7 @@
 {
   "name": "高雄活動筆記",
   "short_name": "高雄活動",
-  "description": "高雄市集、演唱會、展覽與節慶整理，每天早上 08:00 更新。",
+  "description": "高雄市集、演唱會、展覽與節慶整理，每天早上更新。",
   "lang": "zh-Hant",
   "start_url": "./",
   "scope": "./",
