@@ -163,12 +163,29 @@ details.fold[open] .fold-sum.only-closed{display:none}
 .section{margin-top:22px}.longbox>summary h2{font-size:16px}
 .about summary{cursor:pointer;font-weight:700}.about ul{margin:8px 0 0;padding-left:18px}
 @media(max-width:640px){.checks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 自架版加入：加入行事曆、安裝 App */
+.hero{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.installbtn{flex:none;border:1px solid var(--accent);background:var(--surface);color:var(--accent);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;cursor:pointer}
+.calbtn{border:1px solid var(--accent);background:var(--surface);color:var(--accent);border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700;cursor:pointer;min-height:30px}
+dialog.sheet{border:1px solid var(--border);border-radius:18px;background:var(--surface);color:var(--text);padding:18px;width:min(420px,calc(100vw - 28px));max-height:calc(100dvh - 40px);overflow:auto}
+dialog.sheet::backdrop{background:rgba(0,0,0,.5)}
+.sheet-head{display:flex;gap:10px;align-items:flex-start}.sheet-head h2{margin:0;font-size:17px;line-height:1.45;flex:1}
+.sheet-x{border:0;background:var(--surface2);color:var(--text);border-radius:50%;width:36px;height:36px;font-size:18px;line-height:1;cursor:pointer;flex:none}
+.sheet p{margin:8px 0 0;font-size:13px;line-height:1.7}.sheet .dim{color:var(--dim)}
+.sheet ol{margin:10px 0 0;padding-left:22px;font-size:14px;line-height:1.8}.sheet li{margin-bottom:4px}
+.sheet .lab{font-weight:700;margin-top:14px}
+.sheet input[type=date]{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;padding:8px 10px;font-size:16px;margin-top:8px}
+.sheet-acts{display:grid;gap:8px;margin-top:16px}.sheet-acts .btn{display:block;text-align:center;text-decoration:none;font-size:14px;padding:12px;line-height:1.4}
+.btn.alt{background:var(--surface);color:var(--accent);border:1px solid var(--accent)}
+.sheet details{margin-top:14px;border-top:1px solid var(--border);padding-top:10px;font-size:13px}.sheet summary{cursor:pointer;font-weight:700}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="hero">
     <h1>高雄活動筆記<em>週末去哪裡，先看這裡。</em></h1>
+    <button class="installbtn" id="installBtn" type="button">裝成 App</button>
   </header>
 
   <!-- 自架版加入：篩選（同時控制列表、活動表與地圖） -->
@@ -385,7 +402,7 @@ function cardHtml(e){
   if(et==="concert")detail='<div class="detail"><div><b>演出場次</b>'+(e.sessions||range)+'</div><div><b>演出時間</b>'+(e.time||"以售票頁為準")+'</div><div><b>票價</b>'+(e.price||"以售票頁為準")+'</div>'+(e.ticket?'<div><b>售票</b>'+e.ticket+'</div>':"")+'</div>';
   if(et==="longex")detail='<div class="detail"><div><b>展期</b>'+range+'・共 '+daysOf(e)+' 天</div><div><b>開放時間</b>'+(e.hours||e.time||"依場館公告")+'</div>'+(e.closed?'<div><b>公休提醒</b>'+e.closed+'</div>':"")+(e.price?'<div><b>票價</b>'+e.price+'</div>':"")+'</div>';
   var mapq=encodeURIComponent(e.v+" 高雄市"+e.d);
-  return '<li class="card" id="ev-'+e._i+'"><div class="card-top"><div class="datebox" style="background:'+col+'"><div class="m">'+(d.getMonth()+1)+'月</div><div class="d">'+d.getDate()+'</div><div class="w">週'+WD[d.getDay()]+'</div></div><div><h3>'+e.t+'</h3><p class="meta">'+range+(e.time?"・"+e.time:"")+"<br>"+e.v+"・"+e.d+'</p></div></div><div class="badges">'+badges+'</div>'+detail+'<p class="desc">'+e.desc+'</p><div class="links">'+(e.src?'<a href="'+e.src+'" target="_blank" rel="noopener">來源：'+e.srcName+'</a>':"<span>來源："+e.srcName+"</span>")+'<a href="https://www.google.com/maps/search/?api=1&query='+mapq+'" target="_blank" rel="noopener">Google 地圖</a>'+(e.lat?'<button class="maplink" type="button" data-fly="'+e._i+'">在地圖上看</button>':'')+'</div></li>';
+  return '<li class="card" id="ev-'+e._i+'"><div class="card-top"><div class="datebox" style="background:'+col+'"><div class="m">'+(d.getMonth()+1)+'月</div><div class="d">'+d.getDate()+'</div><div class="w">週'+WD[d.getDay()]+'</div></div><div><h3>'+e.t+'</h3><p class="meta">'+range+(e.time?"・"+e.time:"")+"<br>"+e.v+"・"+e.d+'</p></div></div><div class="badges">'+badges+'</div>'+detail+'<p class="desc">'+e.desc+'</p><div class="links">'+(e.src?'<a href="'+e.src+'" target="_blank" rel="noopener">來源：'+e.srcName+'</a>':"<span>來源："+e.srcName+"</span>")+'<a href="https://www.google.com/maps/search/?api=1&query='+mapq+'" target="_blank" rel="noopener">Google 地圖</a>'+(e.e>=ymd(twNow())?'<button class="calbtn" type="button" data-cal="'+e._i+'">＋ 行事曆</button>':'')+(e.lat?'<button class="maplink" type="button" data-fly="'+e._i+'">在地圖上看</button>':'')+'</div></li>';
 }
 function renderCal(){
  var months=monthList();
@@ -411,6 +428,9 @@ var state=freshState();
 document.addEventListener("click",function(ev){
  var b=ev.target.closest("button");if(!b)return;var d=b.dataset;
  if(d.fly!==undefined){flyTo(+d.fly);return;}
+ if(d.cal!==undefined){openCal(EVENTS[+d.cal]);return;}
+ if(d.calday){calPick(d.calday);return;}
+ if(b.className==="sheet-x"){b.closest("dialog").close();return;}
  if(b.id==="moreBtn"){state.limit+=PAGE;render();return;}
  if(d.preset){state.preset=d.preset;state.day=null;state.calMonth=d.preset==="week"?weekend()[0].slice(0,7):d.preset==="next"?weekend(1)[0].slice(0,7):d.preset==="all"?state.calMonth:d.preset;}
  else if(b.id==="dayChip")state.day=null;
@@ -523,6 +543,133 @@ fetch("data/events.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;r
  .then(function(all){setEvents(all);})
  .catch(function(){setEvents(EVENTS_FALLBACK);})
  .then(function(){render();});
+</script>
+<!-- 自架版加入：加入行事曆 -->
+<dialog class="sheet" id="calSheet" aria-labelledby="calName">
+  <div class="sheet-head"><h2 id="calName"></h2><button class="sheet-x" type="button" aria-label="關閉">×</button></div>
+  <p class="lab" id="calAsk">想哪天去？</p>
+  <div class="chips" id="calDays"></div>
+  <input type="date" id="calDate" aria-label="選日期" hidden>
+  <p id="calWhen"></p>
+  <p class="dim" id="calNote"></p>
+  <div class="sheet-acts">
+    <a class="btn" id="calGoogle" target="_blank" rel="noopener">加到 Google 日曆</a>
+    <a class="btn alt" id="calIcs">加到 iPhone／Mac 行事曆（前一天提醒）</a>
+  </div>
+  <p class="dim">活動改期或取消時，行事曆不會自動更新，出發前請再看一次來源公告。</p>
+</dialog>
+<!-- 自架版加入：安裝 App 教學 -->
+<dialog class="sheet" id="appSheet" aria-labelledby="appTitle">
+  <div class="sheet-head"><h2 id="appTitle">把高雄活動筆記裝成 App</h2><button class="sheet-x" type="button" aria-label="關閉">×</button></div>
+  <p class="dim">不用到商店下載，加到主畫面就能像 App 一樣打開。</p>
+  <div id="appMain"></div>
+  <details><summary>其他手機或電腦怎麼裝</summary><div id="appOther"></div></details>
+</dialog>
+<script>
+var calE=null,calDay=null,calUrl=null;
+function pad2(n){return String(n).padStart(2,"0");}
+function addDays(day,n){var d=new Date(day+"T00:00:00");d.setDate(d.getDate()+n);return ymd(d);}
+// 從活動時間文字找出某一天的開始、結束；看不懂就回傳 null（改用全天）
+function slotOf(e,day){
+ if(!e.time||isLong(e))return null;
+ var segs=e.time.split(/[；;]/),wd=new Date(day+"T00:00:00").getDay(),y=+day.slice(0,4);
+ for(var i=0;i<segs.length;i++){
+  var g=segs[i].trim(),m=g.match(/^(\d{1,2})\/(\d{1,2})(?:\s*[–\-~]\s*(?:(\d{1,2})\/)?(\d{1,2}))?\s+(?=\d)/);
+  if(m){
+   var a=(+m[1])*100+(+m[2]),z=m[4]?(+(m[3]||m[1]))*100+(+m[4]):a,v=+day.slice(5,7)*100+(+day.slice(8));
+   if(v<a||v>z)continue; g=g.slice(m[0].length);
+  }else if(/^平日/.test(g)){if(wd===0||wd===6)continue;g=g.replace(/^平日\s*/,"");}
+  else if(/^假日/.test(g)){if(wd!==0&&wd!==6)continue;g=g.replace(/^假日\s*/,"");}
+  else g=g.replace(/^每日\s*/,"");
+  var t=g.match(/^(\d{1,2}):(\d{2})(?:\s*[–\-~至]\s*(?:(?:\d{4}\/)?\d{1,2}\/\d{1,2}\s+)?(\d{1,2}):(\d{2}))?/);
+  if(!t)return null;
+  var st=+t[1]*60+ +t[2],en=t[3]?+t[3]*60+ +t[4]:st+120;if(en<=st)en+=1440;
+  return {st:st,en:en,guess:!t[3]};
+ }
+ return null;
+}
+function hm(n){return pad2(Math.floor(n/60)%24)+":"+pad2(n%60);}
+function calStamp(day,min,utc){var p=day.split("-"),d=new Date(Date.UTC(+p[0],p[1]-1,+p[2],0,min-(utc?480:0)));
+ return d.toISOString().slice(0,19).replace(/[-:]/g,"")+(utc?"Z":"");}
+function calInfo(e,day){
+ var sl=slotOf(e,day),next=addDays(day,1);
+ var note=[];var tm=e.time||e.hours;if(tm)note.push("活動時間："+tm);else note.push("時間請看官方公告");
+ if(e.s!==e.e)note.push("活動期間："+fmt(e.s)+" – "+fmt(e.e));
+ if(e.free===true)note.push("免費入場");else if(e.price)note.push("票價："+e.price);
+ if(e.src)note.push("活動來源："+e.src);
+ note.push("高雄活動筆記：https://sodaysnei.github.io/kaohsiung-events/");
+ return {sl:sl,next:next,loc:e.v+(e.v.indexOf(e.d)<0?"，高雄市"+e.d:""),note:note.join("\n")};
+}
+function googleUrl(e,day){var c=calInfo(e,day);
+ var dates=c.sl?calStamp(day,c.sl.st)+"/"+calStamp(day,c.sl.en):day.replace(/-/g,"")+"/"+c.next.replace(/-/g,"");
+ return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(e.t)+"&dates="+dates+"&ctz=Asia/Taipei&location="+encodeURIComponent(c.loc)+"&details="+encodeURIComponent(c.note);}
+function icsText(e,day){var c=calInfo(e,day);
+ var esc=function(x){return x.replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n");};
+ var h=0,k=e.t+e.s+day;for(var i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))>>>0;
+ var lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//sodaysnei//kaohsiung-events//ZH","CALSCALE:GREGORIAN","METHOD:PUBLISH","BEGIN:VEVENT",
+  "UID:"+day+"-"+h.toString(16)+"@sodaysnei.github.io","DTSTAMP:"+new Date().toISOString().slice(0,19).replace(/[-:]/g,"")+"Z"];
+ if(c.sl)lines.push("DTSTART:"+calStamp(day,c.sl.st,1),"DTEND:"+calStamp(day,c.sl.en,1));
+ else lines.push("DTSTART;VALUE=DATE:"+day.replace(/-/g,""),"DTEND;VALUE=DATE:"+c.next.replace(/-/g,""));
+ lines.push("SUMMARY:"+esc(e.t),"LOCATION:"+esc(c.loc),"DESCRIPTION:"+esc(c.note));
+ if(e.src)lines.push("URL:"+e.src);
+ // 全天活動在前一天早上 9 點提醒，有時間的在 24 小時前
+ lines.push("BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+esc(e.t),"TRIGGER:"+(c.sl?"-P1D":"-PT15H"),"END:VALARM","END:VEVENT","END:VCALENDAR");
+ var enc=new TextEncoder();
+ return lines.map(function(l){var o="",n=0;Array.from(l).forEach(function(ch){var b=enc.encode(ch).length;if(n+b>73){o+="\r\n ";n=1;}o+=ch;n+=b;});return o;}).join("\r\n")+"\r\n";
+}
+function calDaysOf(e){
+ var t=ymd(twNow()),o=[];for(var d=e.s<t?t:e.s;d<=e.e&&o.length<LONG_DAYS;d=addDays(d,1))o.push(d);
+ var timed=o.filter(function(x){return slotOf(e,x);});return timed.length?timed:o;
+}
+function openCal(e){
+ calE=e;var long=isLong(e),days=calDaysOf(e),t=ymd(twNow()),first=e.s<t?t:e.s,box=document.getElementById("calDays"),inp=document.getElementById("calDate");
+ document.getElementById("calName").textContent=e.t;
+ document.getElementById("calAsk").hidden=!long&&days.length<2;
+ box.hidden=long||days.length<2;inp.hidden=!long;
+ box.innerHTML=days.map(function(x){return '<button class="chip" type="button" data-calday="'+x+'">'+fmt(x)+'</button>';}).join("");
+ if(long){inp.min=first;inp.max=e.e;}
+ var want=long?first:days[0];if(state.day&&(long?state.day>=first&&state.day<=e.e:days.indexOf(state.day)>=0))want=state.day;
+ if(long)inp.value=want;
+ calPick(want);document.getElementById("calSheet").showModal();
+}
+function calPick(day){
+ calDay=day;var e=calE,sl=slotOf(e,day);
+ document.querySelectorAll("[data-calday]").forEach(function(b){var on=b.dataset.calday===day;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);});
+ document.getElementById("calWhen").textContent=fmt(day)+" "+(sl?hm(sl.st)+"–"+(sl.en>=1440?"隔天 ":"")+hm(sl.en):"全天")+"・"+e.v;
+ document.getElementById("calNote").textContent=sl?(sl.guess?"來源只寫開始時間，結束先抓 2 小時。":""):(e.time||e.hours)?"開放時間："+(e.time||e.hours):"來源沒有寫時間，先記成全天，請看官方公告。";
+ document.getElementById("calNote").hidden=!!sl&&!sl.guess;
+ document.getElementById("calGoogle").href=googleUrl(e,day);
+ if(calUrl)URL.revokeObjectURL(calUrl);
+ calUrl=URL.createObjectURL(new Blob([icsText(e,day)],{type:"text/calendar;charset=utf-8"}));
+ var a=document.getElementById("calIcs");a.href=calUrl;a.download=e.t.replace(/[\\/:*?"<>|\s]+/g," ").trim().slice(0,40)+".ics";
+}
+document.getElementById("calDate").addEventListener("change",function(){var v=this.value;if(v&&v>=this.min&&v<=this.max)calPick(v);else this.value=calDay;});
+
+// 安裝 App：Android／電腦 Chrome 直接跳安裝視窗，其他顯示步驟
+var UA=navigator.userAgent,installEvt=null;
+var isIOS=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1);
+var isLine=/\bLine\//i.test(UA),inApp=isLine||/FBAN|FBAV|FB_IAB|Instagram|Barcelona|MicroMessenger/i.test(UA);
+var STEPS={
+ ios:["iPhone／iPad",["用 Safari 打開這一頁，點「分享」圖示（方框加向上箭頭）。看不到的話，先點網址列旁的「⋯」。","往下滑，點「加入主畫面」。","點右上角「加入」，主畫面就會出現「高雄活動」。"]],
+ android:["Android 手機",["用 Chrome 打開這一頁，點右上角「⋮」。","點「加到主畫面」或「安裝應用程式」。","點「安裝」，主畫面就會出現「高雄活動」。"]],
+ desktop:["電腦",["Chrome、Edge：點網址列右邊的安裝圖示，再點「安裝」。","Mac 的 Safari：點選單「檔案」→「加入 Dock」。"]]
+};
+function stepHtml(k){return '<p class="lab">'+STEPS[k][0]+'</p><ol>'+STEPS[k][1].map(function(x){return "<li>"+x+"</li>";}).join("")+"</ol>";}
+function openApp(){
+ var k=isIOS?"ios":/Android/.test(UA)?"android":"desktop",h="";
+ if(inApp){h='<p class="lab">你現在是在其他 App 裡看這頁，要先換到瀏覽器</p><div class="sheet-acts">'+(isLine?'<a class="btn" href="https://sodaysnei.github.io/kaohsiung-events/?openExternalBrowser=1">用瀏覽器開啟</a>':'')+'<button class="btn alt" id="copyUrl" type="button">複製網址</button></div>';}
+ document.getElementById("appMain").innerHTML=h+stepHtml(k);
+ document.getElementById("appOther").innerHTML=Object.keys(STEPS).filter(function(x){return x!==k;}).map(stepHtml).join("");
+ var c=document.getElementById("copyUrl");
+ if(c)c.onclick=function(){var u="https://sodaysnei.github.io/kaohsiung-events/";(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){c.textContent="已複製，貼到瀏覽器打開";},function(){c.textContent=u;});};
+ document.getElementById("appSheet").showModal();
+}
+var installBtn=document.getElementById("installBtn");
+if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)installBtn.hidden=true;
+window.addEventListener("beforeinstallprompt",function(ev){ev.preventDefault();installEvt=ev;});
+window.addEventListener("appinstalled",function(){installBtn.hidden=true;});
+installBtn.onclick=function(){if(installEvt){var p=installEvt;installEvt=null;p.prompt();}else openApp();};
+document.querySelectorAll("dialog.sheet").forEach(function(d){d.addEventListener("click",function(ev){if(ev.target===d)d.close();});});
 </script>
 <!-- 自架版加入：浮動贊助按鈕與離線支援 -->
 <a class="coffee-btn coffee-fab" href="https://portaly.cc/sodaysnei/support" target="_blank" rel="noopener" aria-label="抖內一杯咖啡">☕ 好用抖內</a>
