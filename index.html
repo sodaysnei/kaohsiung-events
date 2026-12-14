@@ -14,7 +14,9 @@
 <meta name="description" content="高雄市集、演唱會、展覽與節慶整理，每天早上更新。標好攤位、食物、舞台表演與是否免費入場。">
 <meta property="og:title" content="高雄活動筆記｜週末去哪裡，先看這裡。">
 <meta property="og:description" content="高雄市集、演唱會、展覽與節慶整理，每天早上更新。">
-<meta property="og:image" content="icons/icon-512.png">
+<meta property="og:image" content="https://khevent.sodaysnei.com/icons/icon-512.png">
+<meta property="og:url" content="https://khevent.sodaysnei.com/">
+<link rel="canonical" href="https://khevent.sodaysnei.com/">
 <meta property="og:type" content="website">
 <title>高雄活動筆記 sodaysnei-kheventnote — 市集・演唱會・展覽</title>
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" crossorigin="">
@@ -608,7 +610,7 @@ function calInfo(e,day){
  if(e.s!==e.e)note.push("活動期間："+fmt(e.s)+" – "+fmt(e.e));
  if(e.free===true)note.push("免費入場");else if(e.price)note.push("票價："+e.price);
  if(e.src)note.push("活動來源："+e.src);
- note.push("高雄活動筆記：https://sodaysnei.github.io/kaohsiung-events/");
+ note.push("高雄活動筆記：https://khevent.sodaysnei.com/");
  return {sl:sl,next:next,loc:e.v+(e.v.indexOf(e.d)<0?"，高雄市"+e.d:""),note:note.join("\n")};
 }
 function googleUrl(e,day){var c=calInfo(e,day);
@@ -668,11 +670,11 @@ var STEPS={
 function stepHtml(k){return '<p class="lab">'+STEPS[k][0]+'</p><ol>'+STEPS[k][1].map(function(x){return "<li>"+x+"</li>";}).join("")+"</ol>";}
 function openApp(){
  var k=isIOS?"ios":/Android/.test(UA)?"android":"desktop",h="";
- if(inApp){h='<p class="lab">你現在是在其他 App 裡看這頁，要先換到瀏覽器</p><div class="sheet-acts">'+(isLine?'<a class="btn" href="https://sodaysnei.github.io/kaohsiung-events/?openExternalBrowser=1">用瀏覽器開啟</a>':'')+'<button class="btn alt" id="copyUrl" type="button">複製網址</button></div>';}
+ if(inApp){h='<p class="lab">你現在是在其他 App 裡看這頁，要先換到瀏覽器</p><div class="sheet-acts">'+(isLine?'<a class="btn" href="https://khevent.sodaysnei.com/?openExternalBrowser=1">用瀏覽器開啟</a>':'')+'<button class="btn alt" id="copyUrl" type="button">複製網址</button></div>';}
  document.getElementById("appMain").innerHTML=h+stepHtml(k);
  document.getElementById("appOther").innerHTML=Object.keys(STEPS).filter(function(x){return x!==k;}).map(stepHtml).join("");
  var c=document.getElementById("copyUrl");
- if(c)c.onclick=function(){var u="https://sodaysnei.github.io/kaohsiung-events/";(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){c.textContent="已複製，貼到瀏覽器打開";},function(){c.textContent=u;});};
+ if(c)c.onclick=function(){var u="https://khevent.sodaysnei.com/";(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){c.textContent="已複製，貼到瀏覽器打開";},function(){c.textContent=u;});};
  document.getElementById("appSheet").showModal();
 }
 var installBtn=document.getElementById("installBtn");
