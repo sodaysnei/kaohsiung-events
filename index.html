@@ -526,7 +526,16 @@ function showCard(i){var c=document.getElementById("ev-"+i);if(!c&&filtered().so
 if(window.innerWidth<860)document.getElementById("calFold").removeAttribute("open");
 // 自架版加入：統一類別名稱，並合併 data/events-extra.json（同日期且名稱相近的只留 Muse 那筆）
 function normT(t){return t.replace(/20\d\d/g,"").replace(/[^0-9a-z\u4e00-\u9fff]/gi,"").toLowerCase();}
+function bigrams(t){var o={};for(var i=0;i<t.length-1;i++)o[t.substr(i,2)]=1;return Object.keys(o);}
+function overlapOf(a,b){var x=bigrams(a),y=bigrams(b),m=Math.min(x.length,y.length);return m?x.filter(function(k){return y.indexOf(k)>=0;}).length/m:0;}
+function nameWords(t){return (t.toLowerCase().match(/[a-z]{6,}/g)||[]).filter(function(w){return !/^(kaohsiung|concert|anniversary|market|taiwan|christmas|festival)$/.test(w);});}
 function sameEvent(a,b){
+ // 結束日相同時，再用名稱相似度判斷（兩邊起始日或寫法不同的同一活動）
+ if(a.e===b.e){
+  var sim=overlapOf(normT(a.t),normT(b.t));
+  if(sim>=.8||(a.s===b.s&&sim>=.6))return true;
+  if(a.s===b.s&&overlapOf(normT(a.v),normT(b.v))>=.5&&nameWords(a.t).some(function(w){return nameWords(b.t).indexOf(w)>=0;}))return true;
+ }
  if(a.s!==b.s)return false;
  var x=normT(a.t),y=normT(b.t);if(x.length>y.length){var t=x;x=y;y=t;}
  var need=Math.max(4,Math.ceil(x.length*0.6));
@@ -534,7 +543,9 @@ function sameEvent(a,b){
  return x===y;
 }
 function mergeExtra(main,extra){return main.concat(extra.filter(function(e){return !main.some(function(m){return sameEvent(m,e);});}));}
-function setEvents(arr){EVENTS=arr;EVENTS.forEach(function(e){if(e.c==="音樂")e.c="音樂演唱";});EVENTS.forEach(function(e,i){e._i=i;});}
+// 資料每天自動上線，先把會被當成網頁標籤的符號換掉，來源也只收一般網址
+function cleanEvent(e){Object.keys(e).forEach(function(k){if(typeof e[k]==="string")e[k]=e[k].replace(/</g,"〈").replace(/>/g,"〉").replace(/"/g,k==="src"?"%22":"”");});if(e.src&&!/^https?:\/\//i.test(e.src))e.src=null;return e;}
+function setEvents(arr){EVENTS=arr.map(cleanEvent);EVENTS.forEach(function(e){if(e.c==="音樂")e.c="音樂演唱";});EVENTS.forEach(function(e,i){e._i=i;});}
 initMap();
 fetch("data/events.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.json();})
  .then(function(j){var main=Array.isArray(j)?j:j.events;
