@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>iPhone 桌面小工具｜高雄活動筆記</title>
+<meta name="description" content="把本週末的高雄活動放到 iPhone 桌面。">
+<link rel="icon" href="../icons/icon-192.png">
+<style>
+:root{--bg:#f2f5f3;--card:#fff;--text:#14201c;--dim:#566962;--line:#d3ddd8;--acc:#0e5a5a;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1714;--card:#182420;--text:#e8f0ec;--dim:#9db3aa;--line:#2c4038;--acc:#3fb3a6;--on:#06201c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+main{max-width:640px;margin:0 auto;padding:24px 16px 64px}a{color:var(--acc)}h1{font-size:26px;line-height:1.3;margin:12px 0 4px}h2{font-size:18px;margin:32px 0 8px}
+p{margin:8px 0}.dim{color:var(--dim);font-size:14px}
+ol{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;gap:10px}
+ol>li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px 14px 54px;position:relative}
+ol>li::before{content:counter(s);position:absolute;left:16px;top:15px;width:26px;height:26px;border-radius:50%;background:var(--acc);color:var(--on);font-weight:700;font-size:14px;display:grid;place-items:center}
+.btn{display:inline-block;border:0;border-radius:999px;background:var(--acc);color:var(--on);font:inherit;font-weight:700;padding:10px 20px;margin-top:8px;text-decoration:none;cursor:pointer}
+label{font-size:14px;font-weight:700}input{display:block;width:100%;margin:4px 0 12px;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text)}
+.stage{display:flex;flex-wrap:wrap;gap:14px;min-height:158px}
+.w{border-radius:22px;outline:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column;box-shadow:0 2px 14px rgba(0,0,0,.14);line-height:1.2;max-width:100%}
+.w.small{width:158px;height:158px}.w.medium{width:338px;height:158px}
+.w span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.st{display:flex;min-width:0}.st.v{flex-direction:column}.st.c{align-items:center}.sp{flex:1 1 0}
+textarea{width:100%;height:160px;font:12px/1.5 ui-monospace,monospace;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px}
+code{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}td{border-top:1px solid var(--line);padding:8px 6px;vertical-align:top}td:first-child{white-space:nowrap;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<a href="../">← 回高雄活動筆記</a>
+<h1>把週末活動放到 iPhone 桌面</h1>
+<p class="dim">顯示本週末的高雄活動，各類別輪流出現，大約每 3 小時換一批。點活動就會打開網站上的那一筆。</p>
+
+<h2>預覽</h2>
+<label for="param">想看什麼（可以不填）</label>
+<input id="param" placeholder="例如：市集 鹽埕區 消防橘" autocomplete="off">
+<div class="stage" id="stage" aria-live="polite"><p class="dim">讀取中…</p></div>
+<p class="dim">這是用今天的活動資料畫的示意圖，手機上的字型和間距會有一點不同。</p>
+
+<h2>安裝（約 3 分鐘）</h2>
+<ol>
+<li>到 App Store 安裝免費的 Scriptable。<br><a class="btn" href="https://apps.apple.com/tw/app/scriptable/id1405459188" target="_blank" rel="noopener">打開 App Store</a></li>
+<li>複製小工具程式。<br><button class="btn" id="copy" type="button">複製程式</button></li>
+<li>打開 Scriptable，點右上角的 <b>＋</b>，把程式貼上去。點上方的名稱，改成「高雄活動」，再按 <b>Done</b>。</li>
+<li>回到桌面，長按空白處進入編輯，加入 <b>Scriptable</b> 的小工具，大小自己選。</li>
+<li>長按剛加入的小工具，點「編輯小工具」，<b>Script</b> 選「高雄活動」。</li>
+<li>想篩選或換顏色，就把上面預覽用的文字填到 <b>Parameter</b>。</li>
+</ol>
+
+<h2>Parameter 可以填什麼</h2>
+<table>
+<tr><td>期間</td><td>下週末（不填就是本週末）</td></tr>
+<tr><td>類別</td><td>市集、音樂演唱、展覽藝文、節慶燈會、親子、運動賽事</td></tr>
+<tr><td>地區</td><td>例如鹽埕區、鼓山區、左營區</td></tr>
+<tr><td>條件</td><td>免費</td></tr>
+<tr><td>配色</td><td>港都綠、消防橘、雲舞白、日常米白</td></tr>
+</table>
+<p class="dim">用空格隔開，順序不拘。每個小工具可以填不同內容，例如一個看市集、一個看演唱會。</p>
+
+<h2>小提醒</h2>
+<p class="dim">更新時間由 iPhone 決定，有時會晚一點。沒網路時會顯示上次的資料。小工具只讀取網站的公開活動資料。Scriptable 是其他開發者做的 App，目前只有 iPhone 和 iPad 能用。</p>
+<details><summary>按鈕沒反應？在這裡手動複製</summary><textarea id="code" readonly aria-label="小工具程式"></textarea></details>
+</main>
+<script>
+// 預覽：用簡化版的 Scriptable 元件執行同一份小工具程式
+var dark=matchMedia("(prefers-color-scheme: dark)"),codeP=fetch("khevent-widget.js",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.text();}),jsons={},run=0;
+function font(w){return function(s){return {w:w,s:s};};}
+function Box(el){this.el=el;}
+Box.prototype={
+ addText:function(s){var t=document.createElement("span");t.textContent=s;this.el.append(t);return {set font(f){t.style.fontSize=f.s+"px";t.style.fontWeight=f.w;},set textColor(c){t.style.color=c.v;},set lineLimit(n){},centerAlignText:function(){}};},
+ addStack:function(){var d=document.createElement("div");d.className="st";this.el.append(d);return new Box(d);},
+ addSpacer:function(n){var d=document.createElement("div");if(n)d.style.cssText="flex:none;width:"+n+"px;height:"+n+"px";else d.className="sp";this.el.append(d);},
+ centerAlignContent:function(){this.el.classList.add("c");},layoutVertically:function(){this.el.classList.add("v");},
+ setPadding:function(a,b,c,d){this.el.style.padding=[a,b,c,d].join("px ")+"px";},
+ set backgroundColor(c){this.el.style.background=c.v;},set cornerRadius(n){this.el.style.borderRadius=n+"px";},set size(s){this.el.style.cssText+=";flex:none;width:"+s.w+"px;height:"+s.h+"px";}
+};
+async function preview(){
+ var id=++run,p=document.getElementById("param").value,stage=document.getElementById("stage"),out=[];
+ try{
+  var code=await codeP,F=Object.getPrototypeOf(async function(){}).constructor;
+  function Color(v){this.v=v;}Color.dynamic=function(a,b){return dark.matches?b:a;};
+  function Request(u){this.loadJSON=async function(){u=u.replace(/^https:\/\/khevent\.sodaysnei\.com\//,"../");if(!jsons[u])jsons[u]=await (await fetch(u,{cache:"no-cache"})).text();return JSON.parse(jsons[u]);};}
+  var FM={local:function(){return {joinPath:function(a,b){return b;},documentsDirectory:function(){return "";},writeString:function(){},readString:function(){throw 0;}};}};
+  for(var fam of ["small","medium"]){
+   function ListWidget(){var d=document.createElement("div");d.className="w "+fam;Box.call(this,d);}ListWidget.prototype=Box.prototype;
+   await new F("args","config","Script","Color","Font","Size","ListWidget","Request","FileManager",code)({widgetParameter:p},{widgetFamily:fam,runsInWidget:true},{setWidget:function(w){out.push(w.el);},complete:function(){}},Color,{boldSystemFont:font(700),semiboldSystemFont:font(600),systemFont:font(400)},function(w,h){this.w=w;this.h=h;},ListWidget,Request,FM);
+  }
+  if(id===run)stage.replaceChildren.apply(stage,out);
+ }catch(x){console.error(x);if(id===run)stage.textContent="預覽暫時讀不到，不影響安裝。";}
+}
+var timer;document.getElementById("param").oninput=function(){clearTimeout(timer);timer=setTimeout(preview,250);};
+dark.addEventListener("change",preview);preview();
+codeP.then(function(c){
+ document.getElementById("code").value=c;
+ document.getElementById("copy").onclick=function(){var b=this;navigator.clipboard.writeText(c).then(function(){b.textContent="已複製";setTimeout(function(){b.textContent="複製程式";},2500);},function(){document.querySelector("details").open=true;document.getElementById("code").select();b.textContent="請用下方手動複製";});};
+}).catch(function(){document.getElementById("copy").textContent="讀不到程式，請重新整理";});
+</script>
+</body>
+</html>

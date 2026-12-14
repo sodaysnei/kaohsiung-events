@@ -621,7 +621,17 @@ fetch("data/events.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;r
    .then(function(x){return mergeExtra(mergeExtra(main,x[0]),x[1]);});})
  .then(function(all){setEvents(all);})
  .catch(function(){setEvents(EVENTS_FALLBACK);})
- .then(function(){render();});
+ .then(function(){render();openLinked();});
+// 自架版加入：從手機小工具點活動進來時（網址帶 #ev=日期~名稱），直接捲到那一筆
+function openLinked(){
+ var m=location.hash.match(/^#ev=(\d{4}-\d{2}-\d{2})~(.+)$/),t;if(!m)return;
+ try{t=decodeURIComponent(m[2]);}catch(x){return;}
+ var e=EVENTS.filter(function(x){return x.s===m[1]&&normT(x.t)===t;})[0];if(!e)return;
+ if(!match(e)){state=freshState();state.preset="all";render();}
+ showCard(e._i);
+ var c=document.getElementById("ev-"+e._i);if(c)c.scrollIntoView({behavior:"instant",block:"center"}); // 活動可能在很下面，直接跳到不慢慢捲
+}
+window.addEventListener("hashchange",openLinked);
 </script>
 <!-- 自架版加入：加入行事曆 -->
 <dialog class="sheet" id="calSheet" aria-labelledby="calName">
