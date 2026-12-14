@@ -18,13 +18,20 @@ jobs:
         env:
           EVENTS_URL: "https://script.google.com/macros/s/AKfycbz1mcscQIM958KL3Z15-UNiHHUQhqZmrX1MxyuWOk6hxmEYOvoMAXp9mFhFi-daXw0t/exec"
         run: python3 scripts/sync_events.py
+      - name: 讀取並檢查活動收集表（Gemini 網站＋Muse 社群）
+        if: always()
+        env:
+          EVENTS_URL: "https://script.google.com/macros/s/AKfycbz1mcscQIM958KL3Z15-UNiHHUQhqZmrX1MxyuWOk6hxmEYOvoMAXp9mFhFi-daXw0t/exec"
+        run: python3 scripts/sync_sheet.py
       - name: 有新資料才上線
+        if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git diff --quiet -- data/events.json && exit 0
+          git add data/events.json data/events-sheet.json
+          git diff --cached --quiet && exit 0
           git config user.name "高雄活動筆記"
           git config user.email "sodaysnei@users.noreply.github.com"
-          git commit -m "每日更新高雄活動資料" -- data/events.json
+          git commit -m "每日更新高雄活動資料"
           git push
           gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
