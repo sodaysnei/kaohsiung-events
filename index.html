@@ -650,7 +650,7 @@ fetch("data/events.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;r
   <p class="dim">會記在這台裝置，下次打開還是這個配色。</p>
 </dialog>
 <script>
-var THEMES=[["green","港都綠","原本的配色",["#f2f5f3","#0e5a5a","#bd4927"]],["ocean","洋流","海藍配消防橘",["#dfebf4","#0a4c7c","#ff6a26"]],["cloud","雲舞白","Pantone 2026 Cloud Dancer",["#f0eee9","#4a5d75","#95485a"]],["muji","日常米白","sodaysnei 主站色，無印風",["#faf8f2","#4d4338","#b5412b"]],["custom","自訂","自己選兩個顏色",null]];
+var THEMES=[["green","港都綠","原本的配色",["#f2f5f3","#0e5a5a","#bd4927"]],["ocean","消防橘","消防橘配海藍",["#dfebf4","#0a4c7c","#ff6a26"]],["cloud","雲舞白","Pantone 2026 Cloud Dancer",["#f0eee9","#4a5d75","#95485a"]],["muji","日常米白","sodaysnei 主站色，無印風",["#faf8f2","#4d4338","#b5412b"]],["custom","自訂","自己選兩個顏色",null]];
 function setTheme(k,v){themePref[k]=v;try{localStorage.setItem("khevent-theme",JSON.stringify(themePref));}catch(x){}applyTheme();drawModes();drawCustom();}
 function customSwatch(){var c=customColors();return [customVars(c,false).bg,c[0],c[1]];}
 function drawCustom(){
