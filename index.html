@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#0e5a5a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="高雄活動">
-<meta name="description" content="高雄市集、演唱會、展覽與節慶整理，每天早上更新。標好攤位、食物、舞台表演與是否免費入場。">
+<meta name="description" content="高雄市集、演唱會、展覽與節慶整理，每天早上更新。標好攤位、食物、舞台表演與要不要門票。">
 <meta property="og:title" content="高雄活動筆記｜週末去哪裡，先看這裡。">
 <meta property="og:description" content="高雄市集、演唱會、展覽與節慶整理，每天早上更新。">
 <meta property="og:image" content="https://khevent.sodaysnei.com/icons/icon-512.png">
@@ -146,7 +146,7 @@ details.fold[open] .fold-sum.only-closed{display:none}
 /* 自架版加入：精簡版面與勾選篩選 */
 .hero{padding:20px 0 4px}.hero h1{font-size:clamp(24px,4.4vw,36px);line-height:1.2}.hero h1 em{font-size:.62em;margin-left:.35em;white-space:nowrap}
 .top{display:grid;gap:14px;margin-top:12px;align-items:start}
-@media(min-width:860px){.top{grid-template-columns:1.25fr .9fr}}
+@media(min-width:760px){.top{grid-template-columns:1fr 1fr;gap:12px;align-items:stretch}.top:has(#calFold:not([open])){align-items:start}.top>section{display:flex;flex-direction:column}.top .fbar{margin-top:auto}.top .more{margin-bottom:12px}}
 .fgroup{margin-top:12px}.fgroup:first-child{margin-top:0}
 .fhead{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700}
 .fhead span{font-weight:400;font-size:12px;color:var(--dim)}
@@ -167,6 +167,8 @@ details.fold[open] .fold-sum.only-closed{display:none}
 @media(max-width:640px){.checks{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* 自架版加入：加入行事曆、安裝 App */
 .hero{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}.brand img,.madeby img{flex:none;background:#fff;border-radius:50%;padding:2px;border:1px solid var(--border)}
+.madeby{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-weight:700;color:var(--text)}
 .installbtn{flex:none;border:1px solid var(--accent);background:var(--surface);color:var(--accent);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;cursor:pointer}
 .calbtn{border:1px solid var(--accent);background:var(--surface);color:var(--accent);border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700;cursor:pointer;min-height:30px}
 dialog.sheet{border:1px solid var(--border);border-radius:18px;background:var(--surface);color:var(--text);padding:18px;width:min(420px,calc(100vw - 28px));max-height:calc(100dvh - 40px);overflow:auto}
@@ -186,7 +188,7 @@ dialog.sheet::backdrop{background:rgba(0,0,0,.5)}
 <body>
 <div class="wrap">
   <header class="hero">
-    <h1>高雄活動筆記<em>週末去哪裡，先看這裡。</em></h1>
+    <div class="brand"><img src="icons/sodaysnei.png" width="44" height="44" alt="sodaysnei"><h1>高雄活動筆記<em>週末去哪裡，先看這裡。</em></h1></div>
     <button class="installbtn" id="installBtn" type="button">裝成 App</button>
   </header>
 
@@ -262,12 +264,13 @@ dialog.sheet::backdrop{background:rgba(0,0,0,.5)}
   </section>
 
   <footer>
+    <p class="madeby"><img src="icons/sodaysnei.png" width="28" height="28" alt="">sodaysnei 製作</p>
     <details class="about"><summary>關於這頁</summary>
     <ul>
-      <li>收錄：高雄市集、演唱會、展覽、節慶、親子與運動賽事，2026/12/10 – 2027/03/10；長期展覽列到展期結束。</li>
+      <li>收錄：高雄市集、演唱會、展覽、節慶、親子與運動賽事，目前列到 2027 年 5 月；長期展覽列到展期結束。</li>
       <li>更新：每天早上整理。</li>
       <li>來源：Threads（脆）、Instagram、場館官網、官方公告與活動彙整頁。</li>
-      <li>標示：攤位、食物、舞台表演、是否免費入場。</li>
+      <li>標示：攤位、食物、舞台表演；要門票的會標「售票」，沒標的請看來源公告。</li>
       <li>目前共 <b id="statTotal">–</b> 筆：市集 <b id="statMarket">–</b>、音樂演唱 <b id="statConcert">–</b>、免費入場 <b id="statFree">–</b>、超過一週 <b id="statLong">–</b>。</li>
       <li>票價與時間以活動來源連結和主辦公告為準，出發前請再確認。</li>
       <li>本頁代號：sodaysnei-kheventnote</li>
@@ -277,8 +280,8 @@ dialog.sheet::backdrop{background:rgba(0,0,0,.5)}
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" crossorigin=""></script>
 <script>
 var DISTRICTS=["新興區","前金區","鹽埕區","鼓山區","旗津區","苓雅區","三民區","左營區","楠梓區","前鎮區","小港區","鳳山區","大寮區","林園區","仁武區","鳥松區","大樹區","大社區","岡山區","橋頭區","燕巢區","路竹區","阿蓮區","田寮區","湖內區","茄萣區","永安區","彌陀區","梓官區","旗山區","美濃區","六龜區","杉林區","內門區","甲仙區","桃源區","茂林區","那瑪夏區"];
-var CATS=["市集","音樂演唱","展覽藝文","節慶燈會","親子","美食","運動賽事","其他"];
-var COLORS={"市集":"#0f8078","音樂演唱":"#d2452a","展覽藝文":"#6a56c2","節慶燈會":"#b97a14","親子":"#4a8f2f","美食":"#c2417c","運動賽事":"#2b72c8","其他":"#6b7280"};
+var CATS=["市集","音樂演唱","展覽藝文","節慶燈會","親子","運動賽事","其他"];
+var COLORS={"市集":"#0f8078","音樂演唱":"#d2452a","展覽藝文":"#6a56c2","節慶燈會":"#b97a14","親子":"#4a8f2f","運動賽事":"#2b72c8","其他":"#6b7280"};
 var HOT=[
  {key:"美術館",name:"美術館・高美館",note:"鼓山區・市集與大展最密集",kw:["美術館","高美館"]},
  {key:"駁二",name:"駁二藝術特區",note:"鹽埕／鼓山・週末市集主場",kw:["駁二"]},
@@ -396,9 +399,7 @@ function cardHtml(e){
   if(e.stalls)badges+='<span class="badge warn">有攤位'+(e.stallN?"・"+e.stallN:"")+"</span>";
   if(e.food)badges+='<span class="badge warn">有食物</span>';
   if(e.stage)badges+='<span class="badge warn">有舞台表演</span>';
-  if(e.free===true)badges+='<span class="badge">免費入場</span>';
-  if(e.free===false)badges+='<span class="badge outline">售票'+(e.price?"・"+e.price:"")+"</span>";
-  if(e.free===null)badges+='<span class="badge outline">入場費用未註明</span>';
+  if(e.free===false)badges+='<span class="badge outline">售票'+(/\d/.test(e.price||"")?"・"+e.price:"")+"</span>";
   var range=e.s===e.e?fmt(e.s):fmt(e.s)+" – "+fmt(e.e);
   var detail="";
   if(et==="concert")detail='<div class="detail"><div><b>演出場次</b>'+(e.sessions||range)+'</div><div><b>演出時間</b>'+(e.time||"以售票頁為準")+'</div><div><b>票價</b>'+(e.price||"以售票頁為準")+'</div>'+(e.ticket?'<div><b>售票</b>'+e.ticket+'</div>':"")+'</div>';
@@ -525,7 +526,7 @@ function flyTo(i){var e=byI[i];if(!e||!mapReady)return;document.getElementById("
 function showCard(i){var c=document.getElementById("ev-"+i);if(!c&&filtered().some(function(e){return e._i===i;})){state.limit=1e4;render();c=document.getElementById("ev-"+i);}if(!c)return;if(isLong(byI[i]))document.getElementById("longFold").open=true;c.scrollIntoView({behavior:"smooth",block:"center"});c.classList.add("flash");setTimeout(function(){c.classList.remove("flash");},1600);}
 // 自架版加入：讀取 data/events.json
 
-if(window.innerWidth<860)document.getElementById("calFold").removeAttribute("open");
+if(window.innerWidth<760)document.getElementById("calFold").removeAttribute("open");
 // 自架版加入：統一類別名稱，並合併 data/events-extra.json（同日期且名稱相近的只留 Muse 那筆）
 function normT(t){return t.replace(/20\d\d/g,"").replace(/[^0-9a-z\u4e00-\u9fff]/gi,"").toLowerCase();}
 function bigrams(t){var o={};for(var i=0;i<t.length-1;i++)o[t.substr(i,2)]=1;return Object.keys(o);}
@@ -547,7 +548,9 @@ function sameEvent(a,b){
 function mergeExtra(main,extra){return main.concat(extra.filter(function(e){return !main.some(function(m){return sameEvent(m,e);});}));}
 // 資料每天自動上線，先把會被當成網頁標籤的符號換掉，來源也只收一般網址
 function cleanEvent(e){Object.keys(e).forEach(function(k){if(typeof e[k]==="string")e[k]=e[k].replace(/</g,"〈").replace(/>/g,"〉").replace(/"/g,k==="src"?"%22":"”");});if(e.src&&!/^https?:\/\//i.test(e.src))e.src=null;return e;}
-function setEvents(arr){EVENTS=arr.map(cleanEvent);EVENTS.forEach(function(e){if(e.c==="音樂")e.c="音樂演唱";});EVENTS.forEach(function(e,i){e._i=i;});}
+function setEvents(arr){EVENTS=arr.map(cleanEvent);EVENTS.forEach(function(e){if(e.c==="音樂")e.c="音樂演唱";else if(e.c==="美食")e.c="節慶燈會";
+  // 來源有寫票價、只是沒標「要門票」的，也算售票（「市值」不算）
+  if(e.free==null&&/\d/.test(e.price||"")&&!/市值/.test(e.price))e.free=false;});EVENTS.forEach(function(e,i){e._i=i;});}
 initMap();
 fetch("data/events.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.json();})
  .then(function(j){var main=Array.isArray(j)?j:j.events;
