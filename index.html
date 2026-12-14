@@ -23,12 +23,34 @@
 <script>
 var themePref={t:"green",m:"auto"},darkMq=matchMedia("(prefers-color-scheme: dark)");
 try{themePref=Object.assign(themePref,JSON.parse(localStorage.getItem("khevent-theme")||"{}"));}catch(x){}
+// 自訂配色：由主色、點綴色算出整組顏色；太淺或太深會自動調整到文字看得清楚（對比至少 4.5）
+function hexRgb(h){return [1,3,5].map(function(i){return parseInt(h.substr(i,2),16);});}
+function mix(a,b,p){var x=hexRgb(a),y=hexRgb(b);return "#"+x.map(function(v,i){return Math.round(v*p+y[i]*(1-p)).toString(16).padStart(2,"0");}).join("");}
+function lum(h){var c=hexRgb(h).map(function(v){v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4);});return .2126*c[0]+.7152*c[1]+.0722*c[2];}
+function contrast(a,b){var x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);}
+function readable(c,to,bgs){for(var p=1;p>0;p-=.02){var x=mix(c,to,p);if(bgs.every(function(b){return contrast(x,b)>=4.6;}))return x;}return to;}
+function customVars(c,dark){
+ var m=c[0],a=c[1],base=dark?"#111315":"#ffffff",ink=dark?"#ffffff":"#000000",v={};
+ v.bg=mix(m,base,dark?.07:.07);v.surface=dark?mix(m,"#1d2023",.1):"#ffffff";v.surface2=mix(m,dark?"#2a2e32":"#ffffff",.12);
+ v.border=mix(m,dark?"#43484d":"#d0d3d5",.18);v["teal-bg"]=mix(m,dark?"#25292d":"#ffffff",.18);v.hot=mix(a,dark?"#222528":"#ffffff",.08);
+ var bgs=[v.bg,v.surface,v.surface2,v["teal-bg"],v.hot];
+ v.text=readable(mix(m,dark?"#f2f3f4":"#17191b",.08),ink,bgs);v.dim=readable(mix(m,dark?"#b4b9bd":"#5d6367",.12),ink,bgs);
+ v.accent=readable(m,ink,bgs);v.accent2=readable(a,ink,bgs);
+ v["on-accent"]=v["on-accent2"]=dark?"#0c0e10":"#ffffff";
+ // 按鈕底色保留選的原色，只把字換成黑或白；和卡片太接近時才用調整過的顏色
+ [["fill",m,"accent"],["fill2",a,"accent2"]].forEach(function(x){var f=contrast(x[1],v.surface)<1.3?v[x[2]]:x[1];v[x[0]]=f;v["on-"+x[0]]=contrast("#ffffff",f)>=4.5?"#ffffff":contrast("#000000",f)>=4.5?"#000000":"#ffffff";});
+ return v;
+}
+var CUSTOM_KEYS=["fill","fill2","on-fill","on-fill2","bg","surface","surface2","border","teal-bg","hot","text","dim","accent","accent2","on-accent","on-accent2"];
+function customColors(){var c=themePref.c;return Array.isArray(c)&&c.length===2&&c.every(function(x){return /^#[0-9a-f]{6}$/i.test(x);})?c:["#2f6fb0","#e0527a"];}
 function applyTheme(){
  var r=document.documentElement,dark=themePref.m==="dark"||(themePref.m!=="light"&&darkMq.matches);
  r.setAttribute("data-theme",themePref.t);r.toggleAttribute("data-dark",dark);
  var bar={green:"#0e5a5a",ocean:"#0a4c7c",cloud:"#f0eee9",muji:"#faf8f2"}[themePref.t]||"#0e5a5a";
+ var v=themePref.t==="custom"?customVars(customColors(),dark):null;
+ CUSTOM_KEYS.forEach(function(k){if(v)r.style.setProperty("--"+k,v[k]);else r.style.removeProperty("--"+k);});
  if(dark)bar={ocean:"#081724",cloud:"#1b1c1f",muji:"#1c1a17"}[themePref.t]||"#0f1714";
- document.querySelector('meta[name="theme-color"]').content=bar;
+ document.querySelector('meta[name="theme-color"]').content=v?(dark?v.bg:v.accent):bar;
 }
 applyTheme();darkMq.addEventListener("change",applyTheme);
 </script>
@@ -70,7 +92,7 @@ a{color:var(--accent)}
 .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
 .row label{font-size:12px;font-weight:700;color:var(--dim);min-width:36px}
 .chip{border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;color:var(--text)}
-.chip.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:700}
+.chip.on{background:var(--fill,var(--accent));color:var(--on-fill,var(--on-accent));border-color:var(--accent);font-weight:700}
 .chip.clear{color:var(--accent2);border-color:var(--accent2)}
 select{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:6px 12px;font-size:13px}
 .status{font-size:12px;color:var(--dim)}
@@ -84,12 +106,12 @@ select{border:1px solid var(--border);background:var(--surface);color:var(--text
 .cal-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .cal-months{display:flex;gap:4px;flex-wrap:wrap}
 .cal-months button{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:8px;padding:4px 8px;font-size:12px;cursor:pointer}
-.cal-months button.on{background:var(--accent);color:var(--on-accent)}
+.cal-months button.on{background:var(--fill,var(--accent));color:var(--on-fill,var(--on-accent))}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px;text-align:center}
 .cal .wd{font-size:11px;color:var(--dim);font-weight:700;padding:4px 0}
 .cal button{border:0;background:transparent;color:var(--text);border-radius:10px;padding:6px 2px;cursor:pointer;font-size:13px}
 .cal button.has{background:var(--teal-bg);font-weight:700}
-.cal button.sel{background:var(--accent);color:var(--on-accent)}
+.cal button.sel{background:var(--fill,var(--accent));color:var(--on-fill,var(--on-accent))}
 .cal button small{display:block;font-size:10px}
 .filters{margin-top:14px}
 .cards{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:12px}
@@ -117,7 +139,7 @@ select{border:1px solid var(--border);background:var(--surface);color:var(--text
 .submit form{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .submit input[type=url]{flex:1;min-width:220px;border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:var(--surface);color:var(--text)}
 .submit input[type=text]{width:170px;border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:var(--surface);color:var(--text)}
-.btn{background:var(--accent);color:var(--on-accent);border:0;border-radius:12px;padding:10px 16px;font-weight:700;cursor:pointer}
+.btn{background:var(--fill,var(--accent));color:var(--on-fill,var(--on-accent));border:0;border-radius:12px;padding:10px 16px;font-weight:700;cursor:pointer}
 .queue{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px;font-size:12px}
 .queue li{background:var(--surface2);border-radius:10px;padding:8px 10px;word-break:break-all}
 footer{margin-top:28px;font-size:12px;color:var(--dim);line-height:1.8;border-top:1px solid var(--border);padding-top:16px}
@@ -152,7 +174,7 @@ details.fold[open] .fold-sum.only-closed{display:none}
 /* 自架版加入：贊助 */
 .support{margin-top:22px;background:var(--amber-bg);border:1px solid var(--border);border-radius:18px;padding:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 .support h2{margin:0 0 4px;font-size:18px}.support p{margin:0;font-size:14px;line-height:1.6;color:var(--text)}
-.coffee-btn{display:inline-flex;align-items:center;gap:6px;background:var(--accent2);color:var(--on-accent2);text-decoration:none;font-weight:700;border-radius:999px;padding:10px 18px;font-size:15px;white-space:nowrap}
+.coffee-btn{display:inline-flex;align-items:center;gap:6px;background:var(--fill2,var(--accent2));color:var(--on-fill2,var(--on-accent2));text-decoration:none;font-weight:700;border-radius:999px;padding:10px 18px;font-size:15px;white-space:nowrap}
 .coffee-btn:hover{filter:brightness(1.08)}
 .coffee-fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:50;box-shadow:0 6px 18px rgba(0,0,0,.22)}
 @media print{.coffee-fab{display:none}}
@@ -197,15 +219,17 @@ dialog.sheet::backdrop{background:rgba(0,0,0,.5)}
 .btn.alt{background:var(--surface);color:var(--accent);border:1px solid var(--accent)}
 .sheet details{margin-top:14px;border-top:1px solid var(--border);padding-top:10px;font-size:13px}.sheet summary{cursor:pointer;font-weight:700}
 .heroacts{display:flex;gap:8px;flex:none}.themebtn{display:inline-flex;align-items:center;justify-content:center;gap:6px}
-.themebtn i{width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,var(--accent) 50%,var(--accent2) 50%)}
+.themebtn i{width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,var(--fill,var(--accent)) 50%,var(--fill2,var(--accent2)) 50%)}
 @media(max-width:640px){.heroacts{flex-direction:column;gap:6px}}
 .themes{display:grid;gap:8px;margin-top:8px;border:0;padding:0}
 .themes label{display:flex;align-items:center;gap:12px;border:1px solid var(--border);border-radius:12px;padding:10px 12px;cursor:pointer;font-size:14px;font-weight:700}
 .themes label:has(:checked){border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .themes input{accent-color:var(--accent);min-height:0;margin:0}.themes small{display:block;font-weight:400;font-size:12px;color:var(--dim);margin-top:2px}
 .swatch{margin-left:auto;display:flex;flex:none;border:1px solid var(--border);border-radius:999px;overflow:hidden}.swatch i{width:20px;height:24px}
+.pickers{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.pickers label{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--border);border-radius:12px;padding:8px 12px;font-size:14px;font-weight:700;cursor:pointer}
+.pickers input{width:48px;height:36px;border:0;padding:0;background:none;cursor:pointer}.pickers p{grid-column:1/-1;margin:0}
 .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.modes button{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:8px 4px;font-size:13px;cursor:pointer}
-.modes button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
+.modes button[aria-pressed=true]{background:var(--fill,var(--accent));border-color:var(--accent);color:var(--on-fill,var(--on-accent));font-weight:700}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -617,17 +641,28 @@ fetch("data/events.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;r
 <dialog class="sheet" id="themeSheet" aria-labelledby="themeTitle">
   <div class="sheet-head"><h2 id="themeTitle">選配色</h2><button class="sheet-x" type="button" aria-label="關閉">×</button></div>
   <div class="themes" id="themeList" role="radiogroup" aria-labelledby="themeTitle"></div>
+  <div class="pickers" id="customBox" hidden>
+    <label>主色<input type="color" id="customMain"></label><label>點綴色<input type="color" id="customAccent"></label>
+    <p class="dim">背景和深色版會自動配好；太淺或太深的顏色會微調，讓字看得清楚。</p>
+  </div>
   <p class="lab">明暗</p>
   <div class="modes" id="modeList"><button type="button" data-mode="auto">跟隨系統</button><button type="button" data-mode="light">淺色</button><button type="button" data-mode="dark">深色</button></div>
   <p class="dim">會記在這台裝置，下次打開還是這個配色。</p>
 </dialog>
 <script>
-var THEMES=[["green","港都綠","原本的配色",["#f2f5f3","#0e5a5a","#bd4927"]],["ocean","洋流","海藍配消防橘",["#dfebf4","#0a4c7c","#ff6a26"]],["cloud","雲舞白","Pantone 2026 Cloud Dancer",["#f0eee9","#4a5d75","#95485a"]],["muji","日常米白","sodaysnei 主站色，無印風",["#faf8f2","#4d4338","#b5412b"]]];
-function setTheme(k,v){themePref[k]=v;try{localStorage.setItem("khevent-theme",JSON.stringify(themePref));}catch(x){}applyTheme();drawModes();}
+var THEMES=[["green","港都綠","原本的配色",["#f2f5f3","#0e5a5a","#bd4927"]],["ocean","洋流","海藍配消防橘",["#dfebf4","#0a4c7c","#ff6a26"]],["cloud","雲舞白","Pantone 2026 Cloud Dancer",["#f0eee9","#4a5d75","#95485a"]],["muji","日常米白","sodaysnei 主站色，無印風",["#faf8f2","#4d4338","#b5412b"]],["custom","自訂","自己選兩個顏色",null]];
+function setTheme(k,v){themePref[k]=v;try{localStorage.setItem("khevent-theme",JSON.stringify(themePref));}catch(x){}applyTheme();drawModes();drawCustom();}
+function customSwatch(){var c=customColors();return [customVars(c,false).bg,c[0],c[1]];}
+function drawCustom(){
+ var c=customColors();document.getElementById("customBox").hidden=themePref.t!=="custom";
+ document.getElementById("customMain").value=c[0];document.getElementById("customAccent").value=c[1];
+ var s=document.querySelectorAll("#customSwatch i");customSwatch().forEach(function(x,i){if(s[i])s[i].style.background=x;});
+}
+["customMain","customAccent"].forEach(function(id,i){document.getElementById(id).oninput=function(){var c=customColors().slice();c[i]=this.value;setTheme("c",c);};});
 function drawModes(){document.querySelectorAll("#modeList button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.mode===themePref.m));});}
 document.getElementById("themeBtn").onclick=function(){
- document.getElementById("themeList").innerHTML=THEMES.map(function(t){return '<label><input type="radio" name="theme" value="'+t[0]+'"'+(t[0]===themePref.t?" checked":"")+'><span>'+t[1]+'<small>'+t[2]+'</small></span><span class="swatch" aria-hidden="true">'+t[3].map(function(c){return '<i style="background:'+c+'"></i>';}).join("")+'</span></label>';}).join("");
- drawModes();document.getElementById("themeSheet").showModal();
+ document.getElementById("themeList").innerHTML=THEMES.map(function(t){return '<label><input type="radio" name="theme" value="'+t[0]+'"'+(t[0]===themePref.t?" checked":"")+'><span>'+t[1]+'<small>'+t[2]+'</small></span><span class="swatch" aria-hidden="true"'+(t[3]?"":' id="customSwatch"')+'>'+(t[3]||customSwatch()).map(function(c){return '<i style="background:'+c+'"></i>';}).join("")+'</span></label>';}).join("");
+ drawModes();drawCustom();document.getElementById("themeSheet").showModal();
 };
 document.getElementById("themeList").onchange=function(ev){setTheme("t",ev.target.value);};
 document.getElementById("modeList").onclick=function(ev){if(ev.target.dataset.mode)setTheme("m",ev.target.dataset.mode);};
