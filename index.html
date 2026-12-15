@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<!-- 自架版加入：Google Analytics（GA4），只在正式網址送資料，本機測試不算進報表 -->
+<script>
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
+(function(){var id="G-RQR9SLR5Y1",app=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+ gtag("js",new Date());gtag("set","user_properties",{open_as:app?"app":"browser"});gtag("config",id);
+ if(location.hostname==="khevent.sodaysnei.com"){var g=document.createElement("script");g.async=true;g.src="https://www.googletagmanager.com/gtag/js?id="+id;document.head.appendChild(g);}})();
+</script>
 <!-- 自架版加入：PWA 與分享預覽 -->
 <link rel="icon" href="favicon.ico?v=2" sizes="16x16 32x32 48x48">
 <link rel="icon" href="icons/favicon-32.png?v=2" type="image/png" sizes="32x32">
@@ -337,6 +344,7 @@ dialog.sheet::backdrop{background:rgba(0,0,0,.5)}
       <li>標示：攤位、食物、舞台表演；要門票的會標「售票」，沒標的請看來源公告。</li>
       <li>目前共 <b id="statTotal">–</b> 筆：市集 <b id="statMarket">–</b>、音樂演唱 <b id="statConcert">–</b>、免費入場 <b id="statFree">–</b>、超過一週 <b id="statLong">–</b>。</li>
       <li>票價與時間以活動來源連結和主辦公告為準，出發前請再確認。</li>
+      <li>本站使用 Google Analytics 統計瀏覽情形與常用功能，只看整體數字，不收集姓名、電話等個人資料。</li>
       <li>本頁代號：sodaysnei-kheventnote</li>
     </ul></details>
   </footer>
@@ -837,6 +845,53 @@ window.addEventListener("beforeinstallprompt",function(ev){ev.preventDefault();i
 window.addEventListener("appinstalled",function(){installBtn.hidden=true;});
 installBtn.onclick=function(){if(installEvt){var p=installEvt;installEvt=null;p.prompt();}else openApp();};
 document.querySelectorAll("dialog.sheet").forEach(function(d){d.addEventListener("click",function(ev){if(ev.target===d)d.close();});});
+</script>
+<!-- 自架版加入：GA4 自訂事件（大家常用哪些篩選、點了哪些活動與按鈕） -->
+<script>
+(function(){
+ function ga(name,p){try{gtag("event",name,p||{});}catch(x){}}
+ function txt(el){return (el.textContent||"").replace(/\s+/g," ").replace(/\s*\d+$/,"").trim().slice(0,80);}
+ function cardTitle(el){var c=el.closest(".card");var h=c&&c.querySelector("h3");return h?h.textContent.trim().slice(0,100):"";}
+ // 在原本的點擊處理之前先記錄（capture），不影響網站原本的運作
+ document.addEventListener("click",function(ev){
+  var a=ev.target.closest("a"),b=ev.target.closest("button");
+  if(a){
+   if(a.classList.contains("coffee-btn")){ga("donate_click",{position:a.classList.contains("coffee-fab")?"floating":"page"});return;}
+   if(a.getAttribute("href")==="#mapPanel"){ga("map_jump");return;}
+   if(a.id==="calGoogle"){ga("add_to_calendar",{method:"google"});return;}
+   if(a.closest(".card")){var g=/google\.com\/maps/.test(a.href);ga(g?"google_map_click":"source_click",{event_title:cardTitle(a),link_domain:a.hostname});return;}
+   if(a.closest(".pop")){ga("map_pin_detail");return;}
+   return;
+  }
+  if(!b)return;var d=b.dataset;
+  if(b.closest(".pop")){ga("map_pin_detail");return;}
+  if(b.id==="installBtn"){ga("install_click");return;}
+  if(b.id==="themeBtn"){ga("theme_open");return;}
+  if(b.id==="moreBtn"){ga("load_more");return;}
+  if(b.id==="clearBtn"){ga("filter_reset");return;}
+  if(b.id==="mapReset"){ga("map_show_all");return;}
+  if(d.mode){ga("theme_mode",{mode:d.mode});return;}
+  if(d.cal!==undefined){ga("calendar_open",{event_title:cardTitle(b)});return;}
+  if(d.fly!==undefined){ga("view_on_map",{event_title:cardTitle(b)});return;}
+  var on=b.getAttribute("aria-pressed")!=="true";
+  if(d.flag){ga("filter_click",{filter_type:"condition",filter_value:txt(b),turn:on?"on":"off"});return;}
+  if(d.hot){ga("filter_click",{filter_type:"hotspot",filter_value:d.hot,turn:on?"on":"off"});return;}
+  if(d.preset){ga("filter_click",{filter_type:"period",filter_value:txt(b)});return;}
+  if(d.day||d.calday){ga("filter_click",{filter_type:"day",filter_value:d.day||d.calday});return;}
+  if(d.all||d.none){ga("filter_click",{filter_type:(d.all||d.none)==="cat"?"category":"district",filter_value:d.all?"全選":"全不選"});return;}
+ },true);
+ document.addEventListener("change",function(ev){
+  var t=ev.target;if(!t||!t.dataset)return;
+  if(t.dataset.kind){ga("filter_click",{filter_type:t.dataset.kind==="cat"?"category":"district",filter_value:t.value,turn:t.checked?"on":"off"});return;}
+  if(t.name==="theme"){ga("theme_change",{theme:t.value});return;}
+  if(t.id==="customMain"||t.id==="customAccent"){ga("theme_custom_color");return;}
+ },true);
+ document.addEventListener("submit",function(ev){if(ev.target.id==="linkForm")ga("submit_event_link");},true);
+ window.addEventListener("appinstalled",function(){ga("app_installed");});
+ if(/^#ev=/.test(location.hash))ga("deep_link_open");
+ window.addEventListener("hashchange",function(){if(/^#ev=/.test(location.hash))ga("deep_link_open");});
+ ["calFold","longFold","moreFold"].forEach(function(id){var f=document.getElementById(id);if(f)f.addEventListener("toggle",function(){if(f.open)ga("section_open",{section:id});});});
+})();
 </script>
 <!-- 自架版加入：浮動贊助按鈕與離線支援 -->
 <a class="coffee-btn coffee-fab" href="https://portaly.cc/sodaysnei/support" target="_blank" rel="noopener" aria-label="抖內一杯咖啡">☕ 好用抖內</a>
