@@ -222,7 +222,8 @@ dialog.sheet::backdrop{background:rgba(0,0,0,.5)}
 .sheet details{margin-top:14px;border-top:1px solid var(--border);padding-top:10px;font-size:13px}.sheet summary{cursor:pointer;font-weight:700}
 .heroacts{display:flex;gap:8px;flex:none}.themebtn{display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .themebtn i{width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,var(--fill,var(--accent)) 50%,var(--fill2,var(--accent2)) 50%)}
-@media(max-width:640px){.heroacts{flex-direction:column;gap:6px}.hero h1 em{white-space:normal;display:block;margin-left:0}}
+@media(max-width:640px){.heroacts{flex-direction:column;gap:6px}}
+.hero h1 em{display:block;margin-left:0;white-space:normal} /* 副標題放主標題下方，兩行都靠左對齊 */
 .hero h1 em span{display:inline-block} /* 副標題太長時在問號後換行 */
 .themes{display:grid;gap:8px;margin-top:8px;border:0;padding:0}
 .themes label{display:flex;align-items:center;gap:12px;border:1px solid var(--border);border-radius:12px;padding:10px 12px;cursor:pointer;font-size:14px;font-weight:700}
@@ -339,19 +340,17 @@ var CATS=["市集","音樂演唱","展覽藝文","節慶燈會","親子","運動
 var COLORS={"市集":"#0f8078","音樂演唱":"#d2452a","展覽藝文":"#6a56c2","節慶燈會":"#b97a14","親子":"#4a8f2f","運動賽事":"#2b72c8","其他":"#6b7280"};
 // 自架版加入：場地友善標籤（2026-12 查證）
 // mrt：離捷運或輕軌站直線 600 公尺內，約步行 10 分鐘（站點與場地座標取自 OpenStreetMap）
-// access：OpenStreetMap 標示輪椅可通行的場館，或有政府考察報告列為無障礙範例（高雄巨蛋）；查不到資料的先不標
 // wc：場館內有公共廁所，或 OpenStreetMap 上 500 公尺內有公廁
 var FAC={
  mrt:{name:"捷運輕軌 10 分鐘",note:"捷運或輕軌站步行約 10 分鐘內",icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="14" height="15" rx="3.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="7.5" y="5.5" width="9" height="5" rx="1" fill="currentColor"/><circle cx="9" cy="14" r="1.3" fill="currentColor"/><circle cx="15" cy="14" r="1.3" fill="currentColor"/><path d="M8.5 17.5 6 21.5M15.5 17.5 18 21.5M7 20h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'},
- access:{name:"輪椅・嬰兒車友善",note:"有公開紀錄顯示場館無障礙",icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="3.8" r="2" fill="currentColor"/><path d="M8 7v6h6l2.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 10.5A5 5 0 1 0 12.6 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3a7 7 0 0 1 7 7h-7z" fill="currentColor"/><path d="M2.5 5H5l1.5 5h13.5a6 6 0 0 1-6 5.5H11A4.5 4.5 0 0 1 6.5 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="19.5" r="2" fill="currentColor"/><circle cx="17" cy="19.5" r="2" fill="currentColor"/></svg>'},
  wc:{name:"附近有廁所",note:"場地 500 公尺內有廁所",icon:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2.5" width="6" height="8.5" rx="1.2" fill="currentColor"/><path d="M3 11h18a7 7 0 0 1-7 6.5h-.5l1 4H8l1.2-4.3A7 7 0 0 1 3 11z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>'}
 };
 var VENUES=[
- [["巨蛋"],"mrt access wc"],
- [["衛武營"],"mrt access wc"],[["大東文化藝術中心"],"mrt access wc"],[["高雄展覽館"],"mrt access wc"],
- [["夢時代"],"mrt access wc"],[["科學工藝博物館","科工館"],"mrt access wc"],[["郵政博物館"],"mrt access wc"],
- [["高雄市立美術館","高美館"],"mrt access wc"],
- [["駁二蓬萊","駁二藝術特區蓬萊","駁二大義","駁二藝術特區大義","駁二藝術特區｜大義","C7","LIVE WAREHOUSE 大庫"],"mrt access wc"],
+ [["巨蛋"],"mrt wc"],
+ [["衛武營"],"mrt wc"],[["大東文化藝術中心"],"mrt wc"],[["高雄展覽館"],"mrt wc"],
+ [["夢時代"],"mrt wc"],[["科學工藝博物館","科工館"],"mrt wc"],[["郵政博物館"],"mrt wc"],
+ [["高雄市立美術館","高美館"],"mrt wc"],
+ [["駁二蓬萊","駁二藝術特區蓬萊","駁二大義","駁二藝術特區大義","駁二藝術特區｜大義","C7","LIVE WAREHOUSE 大庫"],"mrt wc"],
  [["駁二","大港倉"],"mrt wc"],
  [["高雄流行音樂中心","高流","海音館","音浪塔","LIVE WAREHOUSE"],"mrt wc"],
  [["兒童美術館","內惟藝術中心"],"mrt wc"],
@@ -365,7 +364,7 @@ function facOf(e){
  if(hit)hit[1].split(" ").forEach(function(k){o[k]=true;});
  return e._fac=o;
 }
-function facBadges(e){var o=facOf(e);return ["mrt","access","wc"].filter(function(k){return o[k];}).map(function(k){return '<span class="badge fac" title="'+FAC[k].note+'">'+FAC[k].icon+FAC[k].name+'</span>';}).join("");}
+function facBadges(e){var o=facOf(e);return ["mrt","wc"].filter(function(k){return o[k];}).map(function(k){return '<span class="badge fac" title="'+FAC[k].note+'">'+FAC[k].icon+FAC[k].name+'</span>';}).join("");}
 var HOT=[
  {key:"美術館",name:"美術館・高美館",note:"鼓山區・市集與大展最密集",kw:["美術館","高美館"]},
  {key:"駁二",name:"駁二藝術特區",note:"鹽埕／鼓山・週末市集主場",kw:["駁二"]},
@@ -395,7 +394,7 @@ var EVENTS_FALLBACK=[
  {t:"SKM Park 草衙 冬日童話世界",s:"2026-12-12",e:"2027-01-03",time:"冬季檔期・以官方公告為準",v:"SKM Park 草衙",d:"前鎮區",c:"親子",stalls:true,food:true,stage:false,free:null,desc:"小港周邊最近的熱門去處：SKM Park 草衙冬季主題活動，含寶可夢 30 週年場景。場館行政區為前鎮區（鄰近小港區），確切場次時間以 SKM Park 官方公告為準。",src:"",srcName:"SKM Park 官方公告"}
 ];
 var LONG_DAYS=7,PAGE=20; // 自架版加入：超過一週就移到「長期展覽與活動」；列表一次顯示 20 筆
-function freshState(){return {preset:"week",day:null,offCat:{},offDist:{},free:false,stage:false,food:false,stalls:false,mrt:false,access:false,wc:false,hot:null,calMonth:weekend()[0].slice(0,7),limit:PAGE};}
+function freshState(){return {preset:"week",day:null,offCat:{},offDist:{},free:false,stage:false,food:false,stalls:false,mrt:false,wc:false,hot:null,calMonth:weekend()[0].slice(0,7),limit:PAGE};}
 // 自架版加入：「本週末」依台灣今天的日期自動計算（週日仍算當週）
 function ymd(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
 function twNow(){var n=new Date();return new Date(n.getTime()+(n.getTimezoneOffset()+480)*60000);}
@@ -420,7 +419,7 @@ function match(e,skip){
  if(skip!=="cat"&&state.offCat[catOf(e)])return false;
  if(skip!=="dist"&&state.offDist[e.d])return false;
  if(state.free&&e.free!==true)return false;
- var fa=facOf(e);if((state.mrt&&!fa.mrt)||(state.access&&!fa.access)||(state.wc&&!fa.wc))return false;
+ var fa=facOf(e);if((state.mrt&&!fa.mrt)||(state.wc&&!fa.wc))return false;
  if(state.stage&&!e.stage)return false;
  if(state.food&&!e.food)return false;
  if(state.stalls&&!e.stalls)return false;
@@ -449,7 +448,7 @@ function renderFilters(){
  document.querySelectorAll("[data-checks]").forEach(function(b){var cat=b.dataset.checks==="cat";b.innerHTML=cat?html("cat",CATS,state.offCat,cn):html("dist",DISTRICTS.filter(function(d){return has[d];}),state.offDist,dn);});
  document.getElementById("hotChips").innerHTML=HOT.map(function(h){var on=state.hot===h.key;return '<button type="button" class="chip'+(on?" on":"")+'" aria-pressed="'+on+'" title="'+h.note+'" data-hot="'+h.key+'">'+h.name+'</button>';}).join("");
  var fc=document.getElementById("facChips"); // 只建一次按鈕，之後只更新筆數，鍵盤焦點才不會跑掉
- if(!fc.children.length)fc.innerHTML=["mrt","access","wc"].map(function(k){return '<button class="chip fchip" type="button" data-flag="'+k+'">'+FAC[k].icon+FAC[k].name+' <small></small></button>';}).join("");
+ if(!fc.children.length)fc.innerHTML=["mrt","wc"].map(function(k){return '<button class="chip fchip" type="button" data-flag="'+k+'">'+FAC[k].icon+FAC[k].name+' <small></small></button>';}).join("");
  fc.querySelectorAll("[data-flag]").forEach(function(b){var k=b.dataset.flag;b.lastChild.textContent=EVENTS.filter(function(e){return facOf(e)[k]&&!isLong(e)&&match(e);}).length;});
  document.querySelectorAll("[data-flag]").forEach(function(b){b.classList.toggle("on",state[b.dataset.flag]);b.setAttribute("aria-pressed",state[b.dataset.flag]);});
  var nd=DISTRICTS.filter(function(d){return has[d]&&state.offDist[d];}).length,mn=(nd?1:0)+(state.hot?1:0)+["free","stage","food","stalls"].filter(function(k){return state[k];}).length;
