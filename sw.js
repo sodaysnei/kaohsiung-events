@@ -1,5 +1,5 @@
 // 網路優先：每天更新的活動資料一定先抓最新版；沒網路時才用上次存下的版本。
-const CACHE = 'khevent-v21';
+const CACHE = 'khevent-v22';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './data/events.json', './data/events-extra.json', './data/events-sheet.json', './icons/icon-192.png', './icons/icon-512.png', './icons/sodaysnei.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
