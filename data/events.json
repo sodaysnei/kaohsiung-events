@@ -2087,7 +2087,7 @@
    "v": "路竹體育園區"
   },
   {
-   "c": "美食",
+   "c": "市集",
    "closed": null,
    "d": "前金區",
    "desc": "義式美食與生活選物市集，DJ與男高音演出",
@@ -2105,12 +2105,13 @@
    "stage": true,
    "stallN": null,
    "stalls": true,
-   "t": "2026高雄聖誕生活節×小義大利",
+   "t": "小義大利市集（2026高雄聖誕生活節×小義大利）",
    "themes": [],
    "ticket": null,
-   "time": "12/19-20 14:30-21:30、12/21-22 17:00-21:30",
+   "time": "週六日 14:30–21:30・週一二 17:00–21:30",
    "type": null,
-   "v": "中央公園"
+   "v": "中央公園",
+   "official": "https://www.facebook.com/bravo.Kaohsiung/posts/pfbid0x4RNazxRMXwjfKtuC6qqVQtJBYu8z9sRSq5uojyt8PpaRNh13e5Bif2S9qnRFYrrl"
   },
   {
    "c": "音樂演唱",
