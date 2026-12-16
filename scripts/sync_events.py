@@ -1,5 +1,7 @@
 """把 Muse 每天整理的活動資料同步到 data/events.json。資料不正常就不更新，並讓排程顯示失敗。"""
 import datetime as dt, json, os, re, sys, urllib.request
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from source_rules import fix_source
 
 OUT = "data/events.json"
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -38,10 +40,14 @@ def main(src):
         stop(f"讀不到 Muse 的活動資料，網站維持原樣：{type(ex).__name__} {ex}")
     old = json.load(open(OUT, encoding="utf-8"))
     kept = [e for e in events if good(e)]
+    shaped = len(kept)
+    kept = [x for x in (fix_source(e) for e in kept) if x]
+    if shaped > len(kept):
+        print(f"::notice::{shaped - len(kept)} 筆只有彙整網站當來源、沒有官方公告，不上架")
     today = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=8)).date().isoformat()
     live = lambda xs: sum(e["e"] >= today for e in xs)
-    if len(kept) < len(events) * 0.9:
-        stop(f"{len(events) - len(kept)} 筆格式不對，網站維持原樣")
+    if shaped < len(events) * 0.9:
+        stop(f"{len(events) - shaped} 筆格式不對，網站維持原樣")
     if live(kept) < 30 or live(kept) < live(old["events"]) * 0.5:
         stop(f"進行中的活動只剩 {live(kept)} 筆（原本 {live(old['events'])} 筆），網站維持原樣")
     age = (dt.datetime.now(dt.timezone.utc) - when).total_seconds() / 3600

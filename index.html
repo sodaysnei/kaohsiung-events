@@ -150,6 +150,8 @@ select{border:1px solid var(--border);background:var(--surface);color:var(--text
 .detail div b{color:var(--text);margin-right:6px}
 .desc{font-size:13px;line-height:1.7;color:var(--dim);margin:10px 0 0}
 .links{margin-top:10px;display:flex;gap:14px;font-size:12px;flex-wrap:wrap}
+.official{display:flex;align-items:center;gap:6px;margin-top:10px;padding:8px 12px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);color:var(--accent);font-size:13px;font-weight:700;text-decoration:none}
+.official:hover{border-color:var(--accent)}.official svg{width:16px;height:16px;flex:none}.official span{margin-left:auto;font-weight:400}
 .submit{margin-top:22px;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:18px}
 .submit h2{margin:0 0 6px;font-size:18px}
 .submit p{font-size:13px;color:var(--dim);line-height:1.7}
@@ -492,6 +494,17 @@ function render(){
  updateMap(list);
  renderCal();
 }
+// 來源規則（2026-12-16）：別人做的彙整網站不當來源連結；場館、政府、主辦、售票頁算「活動官方公告」。scripts/source_rules.py 要同步改
+var AGG=["jstmarket.tw","wekengo.tw","insidekaohsiung.com","tainanoutlook.com","twmarket.tw","artemperor.tw","artists.tw"];
+var OFFICIAL=["gov.tw","kpmc.com.tw","kpmc.kktix.cc","npac-weiwuying.org","pier2.org","khm.org.tw","nwac.org.tw","fgsbmc.org.tw","kecc.com.tw","khh.travel","formosawangbrotherspark.com","17847market.com.tw","tpbl.basketball","pleagueofficial.com","alien.com.tw","tixcraft.com","kktix.com","kktix.cc","opentix.life","ticket.com.tw","accupass.com","beclass.com","itix2go.com"];
+function hostIn(u,list){var h;try{h=new URL(u).hostname.toLowerCase();}catch(x){return false;}return list.some(function(a){return h===a||h.slice(-a.length-1)==="."+a;});}
+function officialUrl(e){if(e.official&&!hostIn(e.official,AGG))return e.official;return e.src&&hostIn(e.src,OFFICIAL)?e.src:"";}
+function srcLink(e){var o=officialUrl(e);
+ if(!e.src||e.src===o)return "";
+ if(hostIn(e.src,AGG))return o?"":"<span>來源：活動彙整資訊，官方公告待補</span>";
+ return '<a href="'+e.src+'" target="_blank" rel="noopener">來源：'+e.srcName+'</a>';}
+function officialHtml(e){var o=officialUrl(e);if(!o)return "";
+ return '<a class="official" href="'+o+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4h3l5 4V6L6 10H3zm13.5 2a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z" fill="currentColor"/></svg>活動官方公告<span aria-hidden="true">↗</span></a>';}
 function cardHtml(e){
   var d=new Date(e.s+"T00:00:00"); var col=COLORS[e.c]||"#666";
   var badges='<span class="badge" style="background:'+col+';color:#fff">'+e.c+"</span>";
@@ -509,7 +522,7 @@ function cardHtml(e){
   if(et==="concert")detail='<div class="detail"><div><b>演出場次</b>'+(e.sessions||range)+'</div><div><b>演出時間</b>'+(e.time||"以售票頁為準")+'</div><div><b>票價</b>'+(e.price||"以售票頁為準")+'</div>'+(e.ticket?'<div><b>售票</b>'+e.ticket+'</div>':"")+'</div>';
   if(et==="longex")detail='<div class="detail"><div><b>展期</b>'+range+'・共 '+daysOf(e)+' 天</div><div><b>開放時間</b>'+(e.hours||e.time||"依場館公告")+'</div>'+(e.closed?'<div><b>公休提醒</b>'+e.closed+'</div>':"")+(e.price?'<div><b>票價</b>'+e.price+'</div>':"")+'</div>';
   var mapq=encodeURIComponent(e.v+" 高雄市"+e.d);
-  return '<li class="card" id="ev-'+e._i+'"><div class="card-top"><div class="datebox" style="background:'+col+'"><div class="m">'+(d.getMonth()+1)+'月</div><div class="d">'+d.getDate()+'</div><div class="w">週'+WD[d.getDay()]+'</div></div><div><h3>'+e.t+'</h3><p class="meta">'+range+(e.time?"・"+e.time:"")+"<br>"+e.v+"・"+e.d+'</p></div></div><div class="badges">'+badges+'</div>'+detail+'<p class="desc">'+e.desc+'</p><div class="links">'+(e.src?'<a href="'+e.src+'" target="_blank" rel="noopener">來源：'+e.srcName+'</a>':"<span>來源："+e.srcName+"</span>")+'<a href="https://www.google.com/maps/search/?api=1&query='+mapq+'" target="_blank" rel="noopener">Google 地圖</a>'+(e.e>=ymd(twNow())?'<button class="calbtn" type="button" data-cal="'+e._i+'">＋ 行事曆</button>':'')+(e.lat?'<button class="maplink" type="button" data-fly="'+e._i+'">在地圖上看</button>':'')+'</div></li>';
+  return '<li class="card" id="ev-'+e._i+'"><div class="card-top"><div class="datebox" style="background:'+col+'"><div class="m">'+(d.getMonth()+1)+'月</div><div class="d">'+d.getDate()+'</div><div class="w">週'+WD[d.getDay()]+'</div></div><div><h3>'+e.t+'</h3><p class="meta">'+range+(e.time?"・"+e.time:"")+"<br>"+e.v+"・"+e.d+'</p></div></div><div class="badges">'+badges+'</div>'+detail+'<p class="desc">'+e.desc+'</p><div class="links">'+srcLink(e)+'<a href="https://www.google.com/maps/search/?api=1&query='+mapq+'" target="_blank" rel="noopener">Google 地圖</a>'+(e.e>=ymd(twNow())?'<button class="calbtn" type="button" data-cal="'+e._i+'">＋ 行事曆</button>':'')+(e.lat?'<button class="maplink" type="button" data-fly="'+e._i+'">在地圖上看</button>':'')+'</div>'+officialHtml(e)+'</li>';
 }
 function renderCal(){
  var months=monthList();
@@ -859,6 +872,7 @@ document.querySelectorAll("dialog.sheet").forEach(function(d){d.addEventListener
    if(a.classList.contains("coffee-btn")){ga("donate_click",{position:a.classList.contains("coffee-fab")?"floating":"page"});return;}
    if(a.getAttribute("href")==="#mapPanel"){ga("map_jump");return;}
    if(a.id==="calGoogle"){ga("add_to_calendar",{method:"google"});return;}
+   if(a.classList.contains("official")){ga("official_click",{event_title:cardTitle(a),link_domain:a.hostname});return;}
    if(a.closest(".card")){var g=/google\.com\/maps/.test(a.href);ga(g?"google_map_click":"source_click",{event_title:cardTitle(a),link_domain:a.hostname});return;}
    if(a.closest(".pop")){ga("map_pin_detail");return;}
    return;

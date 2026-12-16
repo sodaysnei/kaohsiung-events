@@ -1,6 +1,8 @@
 """把 Google 試算表「活動收集表」（Gemini 查網站、Muse 查社群）整理成 data/events-sheet.json。
 不合格的列跳過並列出原因；整份讀不到就維持原樣，讓排程顯示失敗。"""
 import datetime as dt, json, os, re, sys, urllib.request
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from source_rules import fix_source
 
 OUT = "data/events-sheet.json"
 TABS = ("網站_Gemini", "社群_Muse")
@@ -72,12 +74,13 @@ def convert(r, known):
     if not re.match(r"^https?://[^/\s]+/\S+", g("來源連結")):
         return None, "來源沒有連到活動頁"
     pos = place(g("場地"), known)
-    return dict(t=g("活動名稱"), s=s.isoformat(), e=e.isoformat(), time=g("時間") or None, v=g("場地"), d=area + "區",
+    e = fix_source(dict(official=g("官方公告連結"), officialName=g("官方公告名稱"), t=g("活動名稱"), s=s.isoformat(), e=e.isoformat(), time=g("時間") or None, v=g("場地"), d=area + "區",
                 c=g("類別") if g("類別") in CATS else "其他", themes=[], stalls=BOOL.get(g("有攤位"), False) or bool(g("攤數")),
                 stallN=g("攤數") or None, food=BOOL.get(g("有食物"), False), stage=BOOL.get(g("舞台表演"), False),
                 free={"是": False, "否": True}.get(g("要門票")), price=g("票價") or None, sessions=None, ticket=None,
                 hours=None, closed=None, type=None, desc=g("說明")[:160], src=g("來源連結"),
-                srcName=g("來源名稱") or "活動來源", lat=pos and pos[0], lng=pos and pos[1], geo="approx"), None
+                srcName=g("來源名稱") or "活動來源", lat=pos and pos[0], lng=pos and pos[1], geo="approx"))
+    return (e, None) if e else (None, "只有彙整網站當來源，請在「官方公告連結」欄附主辦或官方公告")
 
 
 def main(src):
