@@ -501,7 +501,7 @@ function hostIn(u,list){var h;try{h=new URL(u).hostname.toLowerCase();}catch(x){
 function officialUrl(e){if(e.official&&!hostIn(e.official,AGG))return e.official;return e.src&&hostIn(e.src,OFFICIAL)?e.src:"";}
 function srcLink(e){var o=officialUrl(e);
  if(!e.src||e.src===o)return "";
- if(hostIn(e.src,AGG))return o?"":"<span>來源：活動彙整資訊，官方公告待補</span>";
+ if(hostIn(e.src,AGG))return "";
  return '<a href="'+e.src+'" target="_blank" rel="noopener">來源：'+e.srcName+'</a>';}
 function officialHtml(e){var o=officialUrl(e);if(!o)return "";
  return '<a class="official" href="'+o+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4h3l5 4V6L6 10H3zm13.5 2a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z" fill="currentColor"/></svg>活動官方公告<span aria-hidden="true">↗</span></a>';}
