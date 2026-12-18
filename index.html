@@ -252,6 +252,22 @@ dialog.sheet::backdrop{background:rgba(0,0,0,.5)}
 .pickers input{width:48px;height:36px;border:0;padding:0;background:none;cursor:pointer}.pickers p{grid-column:1/-1;margin:0}
 .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.modes button{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:8px 4px;font-size:13px;cursor:pointer}
 .modes button[aria-pressed=true]{background:var(--fill,var(--accent));border-color:var(--accent);color:var(--on-fill,var(--on-accent));font-weight:700}
+/* 自架版加入：我的清單 */
+.card-main{flex:1;min-width:0}
+.savebtn{flex:none;align-self:flex-start;border:1px solid var(--accent);background:var(--surface);color:var(--accent);border-radius:999px;padding:4px 12px;min-height:34px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.savebtn.on,.installbtn.has{background:var(--fill,var(--accent));color:var(--on-fill,var(--on-accent));border-color:var(--fill,var(--accent))}
+.sheet.wide{width:min(560px,calc(100vw - 28px))}
+.mygroup{margin:16px 0 0;font-size:13px;font-weight:700;color:var(--accent)}
+.sheet .mylist{list-style:none;margin:6px 0 0;padding:0}
+.sheet .mylist li{display:flex;gap:10px;align-items:flex-start;margin:0;padding:10px 0;border-top:1px solid var(--border);line-height:1.5}
+.mylist .tx{flex:1;min-width:0}.mylist .go{border:0;background:none;color:var(--text);padding:0;min-height:0;font-size:14px;font-weight:700;line-height:1.45;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--border);text-underline-offset:3px}
+.mylist b.go{text-decoration:none;cursor:default}.mylist small{display:block;font-size:12px;color:var(--dim);line-height:1.6}
+.mylist small.hit{color:var(--amber);background:var(--amber-bg);border-radius:8px;padding:3px 8px;margin-top:4px}
+.mylist .acts{display:flex;flex-direction:column;gap:2px;align-items:flex-end;flex:none}.mylist .acts .txtbtn{min-height:30px}
+.mylist li.off .tx{opacity:.5;text-decoration:line-through}
+.toast{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:51;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 170px);background:var(--text);color:var(--bg);border-radius:14px;padding:8px 14px;font-size:13px;line-height:1.4;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+.toast button{border:0;background:none;color:inherit;font-weight:700;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px 0;min-height:30px;white-space:nowrap}
+@media print{.toast{display:none}}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -259,7 +275,7 @@ dialog.sheet::backdrop{background:rgba(0,0,0,.5)}
 <div class="wrap">
   <header class="hero">
     <div class="brand"><img src="icons/sodaysnei.png" width="44" height="44" alt="sodaysnei"><h1>高雄活動筆記<em><span>活動太多玩不完？</span><span>這樣篩選更好玩</span></em></h1></div>
-    <div class="heroacts"><button class="installbtn themebtn" id="themeBtn" type="button"><i aria-hidden="true"></i>配色</button><button class="installbtn" id="installBtn" type="button">裝成 App</button></div>
+    <div class="heroacts"><button class="installbtn" id="myBtn" type="button">我的清單</button><button class="installbtn themebtn" id="themeBtn" type="button"><i aria-hidden="true"></i>配色</button><button class="installbtn" id="installBtn" type="button">裝成 App</button></div>
   </header>
 
   <!-- 自架版加入：篩選（同時控制列表、活動表與地圖） -->
@@ -348,6 +364,7 @@ dialog.sheet::backdrop{background:rgba(0,0,0,.5)}
       <li>目前共 <b id="statTotal">–</b> 筆：市集 <b id="statMarket">–</b>、音樂演唱 <b id="statConcert">–</b>、免費入場 <b id="statFree">–</b>、超過一週 <b id="statLong">–</b>。</li>
       <li>票價與時間以活動來源連結和主辦公告為準，出發前請再確認。</li>
       <li>本站使用 Google Analytics 統計瀏覽情形與常用功能，只看整體數字，不收集姓名、電話等個人資料。</li>
+      <li>「我的清單」只存在你這台裝置的瀏覽器裡，不用登入；換裝置或清除瀏覽資料就不會保留。按「存」的次數會算進上面的整體統計。</li>
       <li>本頁代號：sodaysnei-kheventnote</li>
     </ul></details>
   </footer>
@@ -513,6 +530,40 @@ function srcLink(e){var o=officialUrl(e);
  return '<a href="'+e.src+'" target="_blank" rel="noopener">來源：'+e.srcName+'</a>';}
 function officialHtml(e){var o=officialUrl(e);if(!o)return "";
  return '<a class="official" href="'+o+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4h3l5 4V6L6 10H3zm13.5 2a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z" fill="currentColor"/></svg>活動官方公告<span aria-hidden="true">↗</span></a>';}
+// 自架版加入：我的清單。只存在這台裝置；連同活動內容一起存，活動之後下架也還看得到
+var SAVE_KEY="khevent-saved",saved=readSaved(),savedIdx={},dataOk=false;
+function evKey(e){return e.s+"~"+normT(e.t)+"~"+normT(e.v||"");}
+function readSaved(){try{var a=JSON.parse(localStorage.getItem(SAVE_KEY)||"[]");
+ return Array.isArray(a)?a.filter(function(x){return x&&/^\d{4}-\d\d-\d\d$/.test(x.s)&&/^\d{4}-\d\d-\d\d$/.test(x.e)&&typeof x.t==="string"&&typeof x.v==="string"&&typeof x.d==="string";}).map(cleanEvent):[];}catch(x){return [];}}
+function writeSaved(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(saved));return true;}catch(x){return false;}}
+function snap(e){var o={};["s","e","t","v","d","c","time","hours","price","free","src","official"].forEach(function(k){if(e[k]!=null)o[k]=e[k];});return o;}
+function savedPos(k){for(var i=0;i<saved.length;i++)if(evKey(saved[i])===k)return i;return -1;}
+function isSaved(e){return savedPos(evKey(e))>=0;}
+// 每天更新後，把存的活動對回最新資料（名稱寫法改過也認得），時間地點跟著更新
+function syncSaved(){
+ var out=[],seen={};savedIdx={};
+ saved.forEach(function(x){
+  var k=evKey(x),m=EVENTS.filter(function(e){return evKey(e)===k;})[0]||EVENTS.filter(function(e){return sameEvent(x,e);})[0];
+  var n=m?snap(m):x,nk=evKey(n);if(seen[nk])return;seen[nk]=1;out.push(n);if(m)savedIdx[nk]=m._i;
+ });
+ if(JSON.stringify(out)!==JSON.stringify(saved)){saved=out;writeSaved();}
+}
+function toggleSave(e){
+ if(!writeFail)saved=readSaved(); // 先讀最新的，免得蓋掉另一個分頁剛存的
+ var k=evKey(e),i=savedPos(k);if(i>=0)saved.splice(i,1);else{saved.push(snap(e));if(e._i!=null)savedIdx[k]=e._i;}
+ writeFail=!writeSaved();drawSaved();return i<0;
+}
+var writeFail=false;
+function saveInner(b,e){var on=isSaved(e);b.className="savebtn"+(on?" on":"");b.textContent=on?"✓ 已存":"存";b.setAttribute("aria-label",(on?"已存，按一下取消：":"存到我的清單：")+e.t);}
+function saveBtn(e){var on=isSaved(e);if(!on&&e.e<ymd(twNow()))return "";
+ return '<button class="savebtn'+(on?" on":"")+'" type="button" data-save="'+e._i+'" aria-label="'+(on?"已存，按一下取消：":"存到我的清單：")+e.t+'">'+(on?"✓ 已存":"存")+'</button>';}
+function drawSaved(){
+ var t=ymd(twNow()),n=saved.filter(function(x){return x.e>=t;}).length,b=document.getElementById("myBtn");
+ b.textContent="我的清單"+(n?" "+n:"");b.classList.toggle("has",n>0);
+ document.querySelectorAll("[data-save]").forEach(function(x){saveInner(x,EVENTS[+x.dataset.save]);});
+}
+drawSaved();
+window.addEventListener("storage",function(ev){if(ev.key===SAVE_KEY||ev.key===null){saved=readSaved();syncSaved();drawSaved();}});
 function cardHtml(e){
   var d=new Date(e.s+"T00:00:00"); var col=COLORS[e.c]||"#666";
   var badges='<span class="badge" style="background:'+col+';color:#fff">'+e.c+"</span>";
@@ -530,7 +581,7 @@ function cardHtml(e){
   if(et==="concert")detail='<div class="detail"><div><b>演出場次</b>'+(e.sessions||range)+'</div><div><b>演出時間</b>'+(e.time||"以售票頁為準")+'</div><div><b>票價</b>'+(e.price||"以售票頁為準")+'</div>'+(e.ticket?'<div><b>售票</b>'+e.ticket+'</div>':"")+'</div>';
   if(et==="longex")detail='<div class="detail"><div><b>展期</b>'+range+'・共 '+daysOf(e)+' 天</div><div><b>開放時間</b>'+(e.hours||e.time||"依場館公告")+'</div>'+(e.closed?'<div><b>公休提醒</b>'+e.closed+'</div>':"")+(e.price?'<div><b>票價</b>'+e.price+'</div>':"")+'</div>';
   var mapq=encodeURIComponent(e.v+" 高雄市"+e.d);
-  return '<li class="card" id="ev-'+e._i+'"><div class="card-top"><div class="datebox" style="background:'+col+'"><div class="m">'+(d.getMonth()+1)+'月</div><div class="d">'+d.getDate()+'</div><div class="w">週'+WD[d.getDay()]+'</div></div><div><h3>'+e.t+'</h3><p class="meta">'+range+(e.time?"・"+e.time:"")+"<br>"+e.v+"・"+e.d+'</p></div></div><div class="badges">'+badges+'</div>'+detail+'<p class="desc">'+e.desc+'</p><div class="links">'+srcLink(e)+'<a href="https://www.google.com/maps/search/?api=1&query='+mapq+'" target="_blank" rel="noopener">Google 地圖</a>'+(e.e>=ymd(twNow())?'<button class="calbtn" type="button" data-cal="'+e._i+'">＋ 行事曆</button>':'')+(e.lat?'<button class="maplink" type="button" data-fly="'+e._i+'">在地圖上看</button>':'')+'</div>'+officialHtml(e)+'</li>';
+  return '<li class="card" id="ev-'+e._i+'"><div class="card-top"><div class="datebox" style="background:'+col+'"><div class="m">'+(d.getMonth()+1)+'月</div><div class="d">'+d.getDate()+'</div><div class="w">週'+WD[d.getDay()]+'</div></div><div class="card-main"><h3>'+e.t+'</h3><p class="meta">'+range+(e.time?"・"+e.time:"")+"<br>"+e.v+"・"+e.d+'</p></div>'+saveBtn(e)+'</div><div class="badges">'+badges+'</div>'+detail+'<p class="desc">'+e.desc+'</p><div class="links">'+srcLink(e)+'<a href="https://www.google.com/maps/search/?api=1&query='+mapq+'" target="_blank" rel="noopener">Google 地圖</a>'+(e.e>=ymd(twNow())?'<button class="calbtn" type="button" data-cal="'+e._i+'">＋ 行事曆</button>':'')+(e.lat?'<button class="maplink" type="button" data-fly="'+e._i+'">在地圖上看</button>':'')+'</div>'+officialHtml(e)+'</li>';
 }
 function renderCal(){
  var months=monthList();
@@ -562,6 +613,8 @@ document.addEventListener("click",function(ev){
  var b=ev.target.closest("button");if(!b)return;var d=b.dataset;
  if(d.fly!==undefined){flyTo(+d.fly);return;}
  if(d.cal!==undefined){openCal(EVENTS[+d.cal]);return;}
+ if(d.save!==undefined){var on=toggleSave(EVENTS[+d.save]);showToast(writeFail?"這個瀏覽器不能儲存，關掉頁面後清單會不見":on?"已存到我的清單":"已從清單移除");return;}
+ if(b.id==="myBtn"||b.id==="toastGo"){openMy();return;}
  if(d.calday){calPick(d.calday);return;}
  if(b.className==="sheet-x"){b.closest("dialog").close();return;}
  if(b.id==="moreBtn"){state.limit+=PAGE;render();return;}
@@ -701,14 +754,17 @@ fetch("data/events.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;r
  .then(function(j){var main=Array.isArray(j)?j:j.events;
   return Promise.all([getEvents("events-extra.json"),getEvents("events-sheet.json")])
    .then(function(x){return mergeExtra(mergeExtra(main,x[0]),x[1]);});})
- .then(function(all){setEvents(all);})
+ .then(function(all){setEvents(all);dataOk=true;syncSaved();})
  .catch(function(){setEvents(EVENTS_FALLBACK);})
- .then(function(){render();openLinked();});
+ .then(function(){render();drawSaved();openLinked();});
 // 自架版加入：從手機小工具點活動進來時（網址帶 #ev=日期~名稱），直接捲到那一筆
 function openLinked(){
  var m=location.hash.match(/^#ev=(\d{4}-\d{2}-\d{2})~(.+)$/),t;if(!m)return;
  try{t=decodeURIComponent(m[2]);}catch(x){return;}
  var e=EVENTS.filter(function(x){return x.s===m[1]&&normT(x.t)===t;})[0];if(!e)return;
+ jumpTo(e);
+}
+function jumpTo(e){
  if(!match(e)){state=freshState();state.preset="all";render();}
  showCard(e._i);
  var c=document.getElementById("ev-"+e._i);if(c)c.scrollIntoView({behavior:"instant",block:"center"}); // 活動可能在很下面，直接跳到不慢慢捲
@@ -759,6 +815,14 @@ document.getElementById("themeBtn").onclick=function(){
 document.getElementById("themeList").onchange=function(ev){setTheme("t",ev.target.value);};
 document.getElementById("modeList").onclick=function(ev){if(ev.target.dataset.mode)setTheme("m",ev.target.dataset.mode);};
 </script>
+<!-- 自架版加入：我的清單 -->
+<dialog class="sheet wide" id="mySheet" aria-labelledby="myTitle">
+  <div class="sheet-head"><h2 id="myTitle" tabindex="-1" autofocus>我的清單</h2><button class="sheet-x" type="button" aria-label="關閉">×</button></div>
+  <div id="myBody"></div>
+  <div class="sheet-acts" id="myActs"><button class="btn" id="myCopy" type="button">複製清單傳給朋友</button><a class="btn alt" id="myIcs" download="高雄活動清單.ics">全部加到 iPhone／Mac 行事曆</a></div>
+  <p class="dim" id="myIcsNote"></p>
+  <p class="dim" id="myNote"></p>
+</dialog>
 <!-- 自架版加入：安裝 App 教學 -->
 <dialog class="sheet" id="appSheet" aria-labelledby="appTitle">
   <div class="sheet-head"><h2 id="appTitle">把高雄活動筆記裝成 App</h2><button class="sheet-x" type="button" aria-label="關閉">×</button></div>
@@ -804,17 +868,23 @@ function calInfo(e,day){
 function googleUrl(e,day){var c=calInfo(e,day);
  var dates=c.sl?calStamp(day,c.sl.st)+"/"+calStamp(day,c.sl.en):day.replace(/-/g,"")+"/"+c.next.replace(/-/g,"");
  return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(e.t)+"&dates="+dates+"&ctz=Asia/Taipei&location="+encodeURIComponent(c.loc)+"&details="+encodeURIComponent(c.note);}
-function icsText(e,day){var c=calInfo(e,day);
+function icsText(e,day){return icsWrap(icsEvent(e,day));}
+// end 有填：整段期間記成一個全天活動
+function icsEvent(e,day,end){var c=calInfo(e,day);if(end){c.sl=null;c.next=addDays(end,1);}
  var esc=function(x){return x.replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n");};
  var h=0,k=e.t+e.s+day;for(var i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))>>>0;
- var lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//sodaysnei//kaohsiung-events//ZH","CALSCALE:GREGORIAN","METHOD:PUBLISH","BEGIN:VEVENT",
+ var lines=["BEGIN:VEVENT",
   "UID:"+day+"-"+h.toString(16)+"@sodaysnei.github.io","DTSTAMP:"+new Date().toISOString().slice(0,19).replace(/[-:]/g,"")+"Z"];
  if(c.sl)lines.push("DTSTART:"+calStamp(day,c.sl.st,1),"DTEND:"+calStamp(day,c.sl.en,1));
  else lines.push("DTSTART;VALUE=DATE:"+day.replace(/-/g,""),"DTEND;VALUE=DATE:"+c.next.replace(/-/g,""));
  lines.push("SUMMARY:"+esc(e.t),"LOCATION:"+esc(c.loc),"DESCRIPTION:"+esc(c.note));
  if(e.src)lines.push("URL:"+e.src);
  // 全天活動在前一天早上 9 點提醒，有時間的在 24 小時前
- lines.push("BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+esc(e.t),"TRIGGER:"+(c.sl?"-P1D":"-PT15H"),"END:VALARM","END:VEVENT","END:VCALENDAR");
+ lines.push("BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+esc(e.t),"TRIGGER:"+(c.sl?"-P1D":"-PT15H"),"END:VALARM","END:VEVENT");
+ return lines;
+}
+function icsWrap(body){
+ var lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//sodaysnei//kaohsiung-events//ZH","CALSCALE:GREGORIAN","METHOD:PUBLISH"].concat(body,"END:VCALENDAR");
  var enc=new TextEncoder();
  return lines.map(function(l){var o="",n=0;Array.from(l).forEach(function(ch){var b=enc.encode(ch).length;if(n+b>73){o+="\r\n ";n=1;}o+=ch;n+=b;});return o;}).join("\r\n")+"\r\n";
 }
@@ -845,6 +915,76 @@ function calPick(day){
  var a=document.getElementById("calIcs");a.href=calUrl;a.download=e.t.replace(/[\\/:*?"<>|\s]+/g," ").trim().slice(0,40)+".ics";
 }
 document.getElementById("calDate").addEventListener("change",function(){var v=this.value;if(v&&v>=this.min&&v<=this.max)calPick(v);else this.value=calDay;});
+
+// 我的清單：打開後移除的先留在原位，可以馬上放回
+var myRows=[],myUrl=null;
+function myActive(){var t=ymd(twNow());return myRows.filter(function(x){return isSaved(x)&&x.e>=t;});}
+function myLive(x){var i=savedIdx[evKey(x)];return i===undefined?null:EVENTS[i];}
+function myGroup(x,t){return x.e<t?"已結束":isLong(x)?"長期展覽":(x.s<=t?"今天 ":"")+fmt(x.s<t?t:x.s);}
+// 兩個活動都只剩一天能去、又同一天時間重疊，才提醒
+function myClash(x,list){
+ var a=calDaysOf(x);if(isLong(x)||a.length!==1)return [];var p=slotOf(x,a[0]);if(!p)return [];
+ return list.filter(function(y){if(evKey(y)===evKey(x)||isLong(y))return false;var b=calDaysOf(y);if(b.length!==1||b[0]!==a[0])return false;var q=slotOf(y,b[0]);return q&&p.st<q.en&&q.st<p.en;});
+}
+function openMy(){
+ var t=ymd(twNow());hideToast();
+ if(!writeFail){saved=readSaved();syncSaved();drawSaved();}
+ var o=function(x){return x.e<t?2:isLong(x)?1:0;},day=function(x){return o(x)===1?x.e:x.s<t?t:x.s;};
+ var start=function(x){var s=o(x)?null:slotOf(x,day(x));return s?s.st:-1;};
+ myRows=saved.slice().sort(function(a,b){return o(a)-o(b)||(day(a)<day(b)?-1:day(a)>day(b)?1:0)||start(a)-start(b);});
+ drawMy();document.getElementById("mySheet").showModal();
+}
+function drawMy(){
+ var t=ymd(twNow()),act=myActive(),last="",h="",ended=myRows.filter(function(x){return x.e<t;}).length;
+ myRows.forEach(function(x,i){
+  var g=myGroup(x,t),on=isSaved(x),live=myLive(x),old=x.e<t;
+  if(g!==last){h+=(last?"</ul>":"")+'<h3 class="mygroup">'+g+'</h3><ul class="mylist">';last=g;}
+  var when=isLong(x)&&!old?"展到 "+fmt(x.e):old?(x.s===x.e?fmt(x.s):fmt(x.s)+" – "+fmt(x.e)):x.e>x.s&&x.e>t?"到 "+fmt(x.e):"";
+  var tm=x.time||(isLong(x)?x.hours:"")||"",hit=on&&!old?myClash(x,act):[];
+  h+='<li class="'+(on?"":"off")+'"><div class="tx">'+(live?'<button class="go" type="button" data-mygo="'+i+'">'+x.t+'</button>':'<b class="go">'+x.t+'</b>')
+   +'<small>'+[when,tm].filter(Boolean).join("・")+(when||tm?"<br>":"")+x.v+"・"+x.d+'</small>'
+   +(hit.length?'<small class="hit">時間可能跟「'+hit.map(function(y){return y.t.replace(/「/g,"『").replace(/」/g,"』");}).join("」「")+'」重疊</small>':"")
+   +(dataOk&&!live&&!old?'<small class="hit">網站上已經找不到這筆，可能改期或取消，請看主辦公告</small>':"")
+   +'</div><div class="acts"><button class="txtbtn" type="button" data-mydel="'+i+'" aria-label="'+(on?"移除：":"放回：")+x.t+'">'+(on?"移除":"放回")+'</button>'
+   +(on&&live&&!old?'<button class="txtbtn" type="button" data-mycal="'+i+'" aria-label="加到行事曆：'+x.t+'">＋ 行事曆</button>':"")+'</div></li>';
+ });
+ if(last)h+="</ul>";
+ if(ended)h+='<button class="txtbtn" type="button" id="myClean">清掉已結束的 '+ended+' 筆</button>';
+ document.getElementById("myBody").innerHTML=h||'<p>還沒有存任何活動。在活動旁邊按「存」，就會出現在這裡。</p>';
+ document.getElementById("myTitle").textContent="我的清單"+(act.length?"・"+act.length+" 筆":"");
+ document.getElementById("myActs").hidden=!act.length;
+ var c=document.getElementById("myCopy");c.textContent="複製清單傳給朋友";
+ var short=act.filter(function(x){return !isLong(x);}),a=document.getElementById("myIcs"),n=document.getElementById("myIcsNote"),longN=act.length-short.length;
+ a.hidden=!short.length;n.hidden=!act.length;
+ n.textContent=(short.length?"好幾天的活動會記成整段期間。":"")+(longN?"長期展覽請用旁邊的「＋ 行事曆」選一天。":"")+"用 Google 日曆的，請一筆一筆按「＋ 行事曆」。";
+ if(myUrl){URL.revokeObjectURL(myUrl);myUrl=null;}
+ if(short.length){
+  var body=[];short.forEach(function(x){var d=calDaysOf(x);body=body.concat(d.length===1?icsEvent(x,d[0]):icsEvent(x,x.s,x.e));});
+  myUrl=URL.createObjectURL(new Blob([icsWrap(body)],{type:"text/calendar;charset=utf-8"}));a.href=myUrl;
+ }
+ document.getElementById("myNote").textContent=writeFail?"這個瀏覽器不能儲存，關掉頁面後清單會不見。":inApp?"你現在是在其他 App 裡看這頁，清單只會留在這裡；換到瀏覽器打開就看不到。":"清單只存在這台裝置的瀏覽器，換手機或清除瀏覽資料就不會保留。";
+}
+function myText(){
+ var t=ymd(twNow()),last="",o=["我想去的高雄活動"];
+ myActive().forEach(function(x){var g=myGroup(x,t).replace(/^今天 /,"");if(g!==last){o.push("","【"+g+"】");last=g;}
+  var till=x.e>x.s&&x.e>t?"到 "+fmt(x.e):"";o.push("・"+x.t,"　"+[till,x.time,x.v].filter(Boolean).join("｜"));});
+ return o.concat("","高雄活動筆記 https://khevent.sodaysnei.com/").join("\n");
+}
+function copyText(s){
+ return (navigator.clipboard?navigator.clipboard.writeText(s):Promise.reject()).catch(function(){
+  var a=document.createElement("textarea");a.value=s;a.style.cssText="position:fixed;opacity:0";document.getElementById("mySheet").appendChild(a);a.select();var ok=document.execCommand("copy");a.remove();if(!ok)throw 0;});
+}
+document.getElementById("mySheet").addEventListener("click",function(ev){
+ var b=ev.target.closest("button");if(!b)return;var d=b.dataset;
+ if(d.mygo!==undefined){this.close();jumpTo(myLive(myRows[+d.mygo]));}
+ else if(d.mycal!==undefined)openCal(myLive(myRows[+d.mycal]));
+ else if(d.mydel!==undefined){toggleSave(myRows[+d.mydel]);drawMy();var n=this.querySelector('[data-mydel="'+d.mydel+'"]');if(n)n.focus({preventScroll:true});}
+ else if(b.id==="myClean"){var t=ymd(twNow());if(!writeFail)saved=readSaved();saved=saved.filter(function(x){return x.e>=t;});writeFail=!writeSaved();myRows=myRows.filter(function(x){return x.e>=t;});drawSaved();drawMy();document.getElementById("myTitle").focus();}
+ else if(b.id==="myCopy")copyText(myText()).then(function(){b.textContent="已複製，貼給朋友吧";},function(){b.textContent="複製失敗，請再試一次";});
+});
+var toastT=null;
+function hideToast(){clearTimeout(toastT);document.getElementById("toast").hidden=true;}
+function showToast(m){clearTimeout(toastT);document.getElementById("toastMsg").textContent=m;document.getElementById("toastGo").hidden=!saved.length;document.getElementById("toast").hidden=false;toastT=setTimeout(hideToast,5000);}
 
 // 安裝 App：Android／電腦 Chrome 直接跳安裝視窗，其他顯示步驟
 var UA=navigator.userAgent,installEvt=null;
@@ -884,6 +1024,7 @@ document.querySelectorAll("dialog.sheet").forEach(function(d){d.addEventListener
   if(a){
    if(a.classList.contains("coffee-btn")){ga("donate_click",{position:a.classList.contains("coffee-fab")?"floating":"page"});return;}
    if(a.getAttribute("href")==="#mapPanel"){ga("map_jump");return;}
+   if(a.id==="myIcs"){ga("mylist_calendar");return;}
    if(a.id==="calGoogle"){ga("add_to_calendar",{method:"google"});return;}
    if(a.classList.contains("official")){ga("official_click",{event_title:cardTitle(a),link_domain:a.hostname});return;}
    if(a.closest(".card")){var g=/google\.com\/maps/.test(a.href);ga(g?"google_map_click":"source_click",{event_title:cardTitle(a),link_domain:a.hostname});return;}
@@ -893,6 +1034,9 @@ document.querySelectorAll("dialog.sheet").forEach(function(d){d.addEventListener
   if(!b)return;var d=b.dataset;
   if(b.closest(".pop")){ga("map_pin_detail");return;}
   if(b.id==="installBtn"){ga("install_click");return;}
+  if(d.save!==undefined){ga(b.classList.contains("on")?"unsave_event":"save_event",{event_title:cardTitle(b)});return;}
+  if(b.id==="myBtn"||b.id==="toastGo"){ga("mylist_open");return;}
+  if(b.id==="myCopy"){ga("mylist_copy");return;}
   if(b.id==="themeBtn"){ga("theme_open");return;}
   if(b.id==="moreBtn"){ga("load_more");return;}
   if(b.id==="clearBtn"){ga("filter_reset");return;}
@@ -920,6 +1064,7 @@ document.querySelectorAll("dialog.sheet").forEach(function(d){d.addEventListener
  ["dateFold","calFold","longFold","moreFold"].forEach(function(id){var f=document.getElementById(id);if(f)f.addEventListener("toggle",function(){if(f.open)ga("section_open",{section:id});});});
 })();
 </script>
+<div class="toast" id="toast" hidden><span id="toastMsg" role="status"></span><button type="button" id="toastGo">看清單</button></div>
 <!-- 自架版加入：浮動贊助按鈕與離線支援 -->
 <a class="coffee-btn coffee-fab" href="https://portaly.cc/sodaysnei/support" target="_blank" rel="noopener" aria-label="抖內一杯咖啡">☕ 好用抖內</a>
 <script>
