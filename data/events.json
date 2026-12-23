@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T06:45:00Z",
+ "updated": "2026-12-23T11:15:00Z",
  "events": [
   {
    "c": "親子",
@@ -2387,6 +2387,34 @@
    "time": "16:00",
    "type": "concert",
    "v": "高雄流行音樂中心鯨魚堤岸03"
+  },
+  {
+   "c": "市集",
+   "closed": null,
+   "d": "鳳山區",
+   "desc": "玩玩具市集×甜心小食光，玩具收藏、美食攤位、戰鬥陀螺比賽（12/25親子雙人盃、12/26聖誕盃）與每日遊戲體驗賽，免費入場。",
+   "e": "2026-12-27",
+   "food": true,
+   "free": true,
+   "geo": "approx",
+   "hours": null,
+   "lat": 22.629,
+   "lng": 120.352,
+   "price": null,
+   "s": "2026-12-25",
+   "sessions": "12/25 Just Dance體驗賽15:00-17:00・12/26 Hello Kitty派對樂園體驗會15:00-17:00・12/27 魔物獵人荒野體驗賽15:00-17:00",
+   "src": "https://www.nova.com.tw/event/6b0fce8d53c07",
+   "srcName": "NOVA資訊廣場",
+   "stage": false,
+   "stallN": null,
+   "stalls": true,
+   "t": "NOVA高雄店聖誕市集（玩玩具市集）",
+   "themes": [],
+   "ticket": null,
+   "time": "14:00–21:00",
+   "type": null,
+   "v": "NOVA高雄店停車場（鳳山區文濱路138號）",
+   "official": "https://www.nova.com.tw/event/6b0fce8d53c07"
   },
   {
    "c": "節慶燈會",
