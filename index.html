@@ -240,7 +240,7 @@ dialog.sheet::backdrop{background:rgba(0,0,0,.5)}
 .sheet details{margin-top:14px;border-top:1px solid var(--border);padding-top:10px;font-size:13px}.sheet summary{cursor:pointer;font-weight:700}
 .heroacts{display:flex;gap:8px;flex:none}.themebtn{display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .themebtn i{width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,var(--fill,var(--accent)) 50%,var(--fill2,var(--accent2)) 50%)}
-@media(max-width:640px){.heroacts{flex-direction:column;gap:6px}}
+@media(max-width:640px){.hero{flex-direction:column;align-items:stretch}.heroacts{flex-wrap:wrap;gap:6px}.heroacts .installbtn{flex:1 0 auto;padding:6px 10px}}
 .hero h1 em{display:block;margin-left:0;white-space:normal} /* 副標題放主標題下方，兩行都靠左對齊 */
 .hero h1 em span{display:inline-block} /* 副標題太長時在問號後換行 */
 .themes{display:grid;gap:8px;margin-top:8px;border:0;padding:0}
@@ -252,6 +252,13 @@ dialog.sheet::backdrop{background:rgba(0,0,0,.5)}
 .pickers input{width:48px;height:36px;border:0;padding:0;background:none;cursor:pointer}.pickers p{grid-column:1/-1;margin:0}
 .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.modes button{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:8px 4px;font-size:13px;cursor:pointer}
 .modes button[aria-pressed=true]{background:var(--fill,var(--accent));border-color:var(--accent);color:var(--on-fill,var(--on-accent));font-weight:700}
+/* 自架版加入：分享 */
+.sharegrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.sharegrid a,.sharegrid button{display:flex;flex-direction:column;align-items:center;gap:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:14px;padding:12px 2px;font-size:12px;font-weight:700;line-height:1.3;text-decoration:none;cursor:pointer}
+.sharegrid a:hover,.sharegrid button:hover,.sharegrid [aria-expanded=true]{border-color:var(--accent);background:var(--teal-bg)}.sharegrid svg{width:28px;height:28px}
+.igbox{display:flex;gap:14px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+.igbox img{width:112px;height:auto;aspect-ratio:9/16;border:1px solid var(--border);border-radius:10px;flex:none;align-self:flex-start}
+.igbox>div{flex:1;min-width:0}.sheet .igbox ol{margin:0;font-size:13px;line-height:1.7;padding-left:18px}.igbox .sheet-acts{margin-top:10px}
 /* 自架版加入：我的清單 */
 .card-main{flex:1;min-width:0}
 .savebtn{flex:none;align-self:flex-start;border:1px solid var(--accent);background:var(--surface);color:var(--accent);border-radius:999px;padding:4px 12px;min-height:34px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
@@ -275,7 +282,7 @@ dialog.sheet::backdrop{background:rgba(0,0,0,.5)}
 <div class="wrap">
   <header class="hero">
     <div class="brand"><img src="icons/sodaysnei.png" width="44" height="44" alt="sodaysnei"><h1>高雄活動筆記<em><span>活動太多玩不完？</span><span>這樣篩選更好玩</span></em></h1></div>
-    <div class="heroacts"><button class="installbtn" id="myBtn" type="button">我的清單</button><button class="installbtn themebtn" id="themeBtn" type="button"><i aria-hidden="true"></i>配色</button><button class="installbtn" id="installBtn" type="button">裝成 App</button></div>
+    <div class="heroacts"><button class="installbtn" id="myBtn" type="button">我的清單</button><button class="installbtn" id="shareBtn" type="button">分享</button><button class="installbtn themebtn" id="themeBtn" type="button"><i aria-hidden="true"></i>配色</button><button class="installbtn" id="installBtn" type="button">裝成 App</button></div>
   </header>
 
   <!-- 自架版加入：篩選（同時控制列表、活動表與地圖） -->
@@ -815,6 +822,25 @@ document.getElementById("themeBtn").onclick=function(){
 document.getElementById("themeList").onchange=function(ev){setTheme("t",ev.target.value);};
 document.getElementById("modeList").onclick=function(ev){if(ev.target.dataset.mode)setTheme("m",ev.target.dataset.mode);};
 </script>
+<!-- 自架版加入：分享 -->
+<dialog class="sheet" id="shareSheet" aria-labelledby="shareTitle">
+  <div class="sheet-head"><h2 id="shareTitle">分享高雄活動筆記</h2><button class="sheet-x" type="button" aria-label="關閉">×</button></div>
+  <div class="sharegrid">
+    <a data-share="threads" href="https://www.threads.com/intent/post?text=%E9%AB%98%E9%9B%84%E6%B4%BB%E5%8B%95%E5%A4%AA%E5%A4%9A%E7%8E%A9%E4%B8%8D%E5%AE%8C%EF%BC%9F%E9%80%99%E6%A8%A3%E7%AF%A9%E9%81%B8%E6%9B%B4%E5%A5%BD%E7%8E%A9%EF%BC%81%E5%B8%82%E9%9B%86%E3%80%81%E6%BC%94%E5%94%B1%E6%9C%83%E3%80%81%E5%B1%95%E8%A6%BD%E3%80%81%E7%AF%80%E6%85%B6%EF%BC%8C%E6%AF%8F%E5%A4%A9%E6%97%A9%E4%B8%8A%E6%9B%B4%E6%96%B0%E3%80%82&amp;url=https%3A%2F%2Fkhevent.sodaysnei.com%2F%3Futm_source%3Dthreads%26utm_medium%3Dsocial%26utm_campaign%3Dshare" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 0 0-2.215-.221z" fill="currentColor"/></svg>脆</a>
+    <a data-share="line" href="https://social-plugins.line.me/lineit/share?url=https%3A%2F%2Fkhevent.sodaysnei.com%2F%3Futm_source%3Dline%26utm_medium%3Dsocial%26utm_campaign%3Dshare&amp;text=%E9%AB%98%E9%9B%84%E6%B4%BB%E5%8B%95%E5%A4%AA%E5%A4%9A%E7%8E%A9%E4%B8%8D%E5%AE%8C%EF%BC%9F%E9%80%99%E6%A8%A3%E7%AF%A9%E9%81%B8%E6%9B%B4%E5%A5%BD%E7%8E%A9%EF%BC%81%E5%B8%82%E9%9B%86%E3%80%81%E6%BC%94%E5%94%B1%E6%9C%83%E3%80%81%E5%B1%95%E8%A6%BD%E3%80%81%E7%AF%80%E6%85%B6%EF%BC%8C%E6%AF%8F%E5%A4%A9%E6%97%A9%E4%B8%8A%E6%9B%B4%E6%96%B0%E3%80%82" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.282.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314" fill="currentColor"/></svg>LINE</a>
+    <a data-share="facebook" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fkhevent.sodaysnei.com%2F%3Futm_source%3Dfacebook%26utm_medium%3Dsocial%26utm_campaign%3Dshare" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z" fill="currentColor"/></svg>FB</a>
+    <button type="button" id="igBtn" aria-expanded="false" aria-controls="igBox"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077" fill="currentColor"/></svg>IG 限動</button>
+  </div>
+  <div class="igbox" id="igBox" hidden>
+    <img id="igImg" alt="限時動態圖片：高雄活動筆記" width="1080" height="1920">
+    <div>
+      <ol><li id="igStep1"></li><li>在 IG 選「限時動態」。</li><li>加「連結」貼紙，貼上網址，放在橘色網址上面。</li></ol>
+      <div class="sheet-acts"><button class="btn" id="igShare" type="button" hidden>分享圖片</button><a class="btn alt" id="igSave" href="ig-story.png" download="高雄活動筆記-限時動態.png">存下圖片</a></div>
+    </div>
+  </div>
+  <div class="sheet-acts"><button class="btn alt" id="shareCopy" type="button">複製網址</button></div>
+  <p class="dim" id="shareMsg" role="status"></p>
+</dialog>
 <!-- 自架版加入：我的清單 -->
 <dialog class="sheet wide" id="mySheet" aria-labelledby="myTitle">
   <div class="sheet-head"><h2 id="myTitle" tabindex="-1" autofocus>我的清單</h2><button class="sheet-x" type="button" aria-label="關閉">×</button></div>
@@ -972,7 +998,7 @@ function myText(){
 }
 function copyText(s){
  return (navigator.clipboard?navigator.clipboard.writeText(s):Promise.reject()).catch(function(){
-  var a=document.createElement("textarea");a.value=s;a.style.cssText="position:fixed;opacity:0";document.getElementById("mySheet").appendChild(a);a.select();var ok=document.execCommand("copy");a.remove();if(!ok)throw 0;});
+  var a=document.createElement("textarea");a.value=s;a.style.cssText="position:fixed;opacity:0";(document.querySelector("dialog[open]")||document.body).appendChild(a);a.select();var ok=document.execCommand("copy");a.remove();if(!ok)throw 0;});
 }
 document.getElementById("mySheet").addEventListener("click",function(ev){
  var b=ev.target.closest("button");if(!b)return;var d=b.dataset;
@@ -982,6 +1008,25 @@ document.getElementById("mySheet").addEventListener("click",function(ev){
  else if(b.id==="myClean"){var t=ymd(twNow());if(!writeFail)saved=readSaved();saved=saved.filter(function(x){return x.e>=t;});writeFail=!writeSaved();myRows=myRows.filter(function(x){return x.e>=t;});drawSaved();drawMy();document.getElementById("myTitle").focus();}
  else if(b.id==="myCopy")copyText(myText()).then(function(){b.textContent="已複製，貼給朋友吧";},function(){b.textContent="複製失敗，請再試一次";});
 });
+// 分享：IG 網頁不能直接發限動，改用手機的分享選單把圖片交給 IG，網址另外複製好貼到連結貼紙
+var SHARE_URL="https://khevent.sodaysnei.com/",IG_URL=SHARE_URL+"?utm_source=instagram&utm_medium=social&utm_campaign=share",igFile=null;
+(function(){
+ var $=function(i){return document.getElementById(i);};
+ function say(m){$("shareMsg").textContent=m;}
+ function ig(open){$("igBox").hidden=!open;$("igBtn").setAttribute("aria-expanded",String(open));}
+ $("shareBtn").onclick=function(){ig(false);say("");$("shareCopy").textContent="複製網址";$("shareSheet").showModal();};
+ $("shareCopy").onclick=function(){var b=this,u=$("igBox").hidden?SHARE_URL:IG_URL;copyText(u).then(function(){b.textContent="已複製網址";},function(){say("複製失敗，請手動複製："+SHARE_URL);});};
+ $("igBtn").onclick=function(){
+  if(!$("igBox").hidden){ig(false);say("");return;}
+  var phone=isIOS||/Android/.test(UA);ig(true);$("igImg").src="ig-story.png";
+  $("igStep1").textContent=phone?"把圖片分享到 Instagram，或先存下圖片（也可以長按圖片儲存）。":"存下圖片，傳到手機。";
+  copyText(IG_URL).then(function(){say("網址已複製，可以直接貼到連結貼紙。");},function(){say("請按「複製網址」，等一下貼到連結貼紙。");});
+  // 圖片先載好，按下分享時才能馬上叫出手機的分享選單
+  if(phone&&!igFile&&navigator.canShare)fetch("ig-story.png").then(function(r){if(!r.ok)throw 0;return r.blob();}).then(function(b){
+   var f=new File([b],"kaohsiung-events-story.png",{type:"image/png"});if(navigator.canShare({files:[f]})){igFile=f;$("igShare").hidden=false;}}).catch(function(){});
+ };
+ $("igShare").onclick=function(){navigator.share({files:[igFile]}).catch(function(x){if(x&&x.name!=="AbortError")say("這個瀏覽器不能直接分享，請先存下圖片。");});};
+})();
 var toastT=null;
 function hideToast(){clearTimeout(toastT);document.getElementById("toast").hidden=true;}
 function showToast(m){clearTimeout(toastT);document.getElementById("toastMsg").textContent=m;document.getElementById("toastGo").hidden=!saved.length;document.getElementById("toast").hidden=false;toastT=setTimeout(hideToast,5000);}
@@ -1024,6 +1069,8 @@ document.querySelectorAll("dialog.sheet").forEach(function(d){d.addEventListener
   if(a){
    if(a.classList.contains("coffee-btn")){ga("donate_click",{position:a.classList.contains("coffee-fab")?"floating":"page"});return;}
    if(a.getAttribute("href")==="#mapPanel"){ga("map_jump");return;}
+   if(a.dataset.share){ga("share",{method:a.dataset.share,content_type:"site"});return;}
+   if(a.id==="igSave"){ga("share",{method:"instagram_save",content_type:"site"});return;}
    if(a.id==="myIcs"){ga("mylist_calendar");return;}
    if(a.id==="calGoogle"){ga("add_to_calendar",{method:"google"});return;}
    if(a.classList.contains("official")){ga("official_click",{event_title:cardTitle(a),link_domain:a.hostname});return;}
@@ -1036,6 +1083,10 @@ document.querySelectorAll("dialog.sheet").forEach(function(d){d.addEventListener
   if(b.id==="installBtn"){ga("install_click");return;}
   if(d.save!==undefined){ga(b.classList.contains("on")?"unsave_event":"save_event",{event_title:cardTitle(b)});return;}
   if(b.id==="myBtn"||b.id==="toastGo"){ga("mylist_open");return;}
+  if(b.id==="shareBtn"){ga("share_open");return;}
+  if(b.id==="igBtn"){if(b.getAttribute("aria-expanded")!=="true")ga("share_ig_open");return;}
+  if(b.id==="igShare"){ga("share",{method:"instagram",content_type:"site"});return;}
+  if(b.id==="shareCopy"){ga("share",{method:"copy_link",content_type:"site"});return;}
   if(b.id==="myCopy"){ga("mylist_copy");return;}
   if(b.id==="themeBtn"){ga("theme_open");return;}
   if(b.id==="moreBtn"){ga("load_more");return;}
