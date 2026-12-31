@@ -291,7 +291,7 @@ body.fest .wrap>:not(.hero):not(#festPage):not(footer){display:none!important}
 .fest-h{margin:16px 0 0;font-family:"Noto Serif TC",serif;font-weight:900;font-size:clamp(24px,5vw,34px);line-height:1.25}
 .fest-lead{margin:8px 0 0;font-size:15px;line-height:1.75;max-width:42em}
 .fest-next{margin-top:14px;background:var(--amber-bg);border:1px solid var(--border);border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.6}.fest-next b{color:var(--amber)}
-.fest-main{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}@media(min-width:760px){.fest-main{grid-template-columns:repeat(3,1fr)}}
+.fest-main{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}@media(min-width:760px){.fest-main{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}}
 .fest-main li{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;font-size:13px;line-height:1.7}.fest-main b{display:block;font-size:16px;line-height:1.4}.fest-main strong{display:block;color:var(--accent);font-size:14px}.fest-main small{display:block;font-size:12px;color:var(--dim)}
 .fest-cols{display:grid;gap:14px;margin-top:14px;align-items:start}.fest-cols>*{min-width:0}@media(min-width:860px){.fest-cols{grid-template-columns:.85fr 1.15fr}}
 .fest-tl{list-style:none;margin:0;padding:0}.fest-tl li{display:grid;grid-template-columns:52px 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--border);font-size:14px;line-height:1.55}.fest-tl li.day{display:block;border:0;padding:10px 0 4px;font-weight:700;font-size:13px;color:var(--dim)}
@@ -876,7 +876,7 @@ var FEST=null,festTimer=null,festScroll=0,festOpen={0:true};
 function festGa(n,p){try{gtag("event",n,p||{});}catch(x){}}
 function md(d){return (+d.slice(5,7))+"/"+(+d.slice(8,10));}
 function festMs(x){return Date.parse(x+":00+08:00");}
-function festEnd(f){var l=f.timeline;return l.length?festMs(l[l.length-1].at)+4*36e5:Date.parse(f.e+"T23:59:59+08:00");}
+function festEnd(f){var l=f.timeline;return Math.max(l.length?festMs(l[l.length-1].at)+4*36e5:0,Date.parse(f.e+"T23:59:59+08:00"));}
 function festNow(){if(!FEST)return null;return FEST.festivals.filter(function(f){return Date.now()<festEnd(f);})[0]||null;}
 function festBig(){ // 日期、地點以每天更新的活動資料為準，對不到才用總表寫的
  var t=ymd(twNow());
@@ -895,24 +895,25 @@ function festRow(e,when){return '<li><span class="when">'+when+'</span><div clas
 function drawFest(){
  var box=document.getElementById("festPage"),f=festNow(),h='<div class="fest-top"><button class="chip" type="button" data-fback>← 回活動列表</button><span class="sp"></span><button class="chip" type="button" data-fcopy>複製連結</button><a class="chip" style="display:inline-flex;align-items:center;text-decoration:none" data-fline href="#">傳到 LINE</a></div>';
  if(f){
-  var n=Date.now(),nx=f.timeline.filter(function(x){return festMs(x.at)>n;})[0],day="";
+  var n=Date.now(),live=function(x){return !x.until||n<festMs(x.until);},mains=f.main.filter(live),trs=f.traffic.filter(live),tl=f.timeline.length>1,nx=f.timeline.filter(function(x){return festMs(x.at)>n;})[0],day="";
   h+='<h2 class="fest-h">'+f.name+'特區</h2><p class="fest-lead">'+f.lead+'</p>';
   if(nx)h+='<div class="fest-next"><b>接下來 '+festWhen(nx.at)+'</b><br>'+(nx.p==="倒數"?"":nx.p+"：")+nx.t+'</div>';
-  h+='<div class="chips">'+[["festTl","時間表"]].concat(f.traffic.map(function(z,i){return ["festTr"+i,z.name];}),[["festEv","活動清單"],["festBig","大活動總表"]]).map(function(c){return '<button class="chip" type="button" data-fto="'+c[0]+'">'+c[1]+'</button>';}).join("")+'</div>';
-  h+='<ul class="fest-main">'+f.main.map(function(m){return '<li><b>'+m.t+'</b><strong>'+m.time+'</strong>'+m.v+(m.note?'<small>'+m.note+'</small>':"")+'</li>';}).join("")+'</ul>';
-  h+='<div class="fest-cols"><section class="panel" id="festTl"><h2>時間表</h2><ul class="fest-tl">'+f.timeline.map(function(x){var d=x.at.slice(0,10),o="";if(d!==day){day=d;o='<li class="day">'+fmt(d)+'</li>';}
+  h+='<div class="chips">'+(tl?[["festTl","時間表"]]:[]).concat(trs.map(function(z,i){return ["festTr"+i,z.name];}),[["festEv",f.groups.length>1?"活動清單":f.groups[0].name],["festBig","大活動總表"]]).map(function(c){return '<button class="chip" type="button" data-fto="'+c[0]+'">'+c[1]+'</button>';}).join("")+'</div>';
+  if(mains.length)h+='<ul class="fest-main">'+mains.map(function(m){return '<li><b>'+m.t+'</b><strong>'+m.time+'</strong>'+m.v+(m.note?'<small>'+m.note+'</small>':"")+'</li>';}).join("")+'</ul>';
+  if(tl)h+='<div class="fest-cols"><section class="panel" id="festTl"><h2>時間表</h2><ul class="fest-tl">'+f.timeline.map(function(x){var d=x.at.slice(0,10),o="";if(d!==day){day=d;o='<li class="day">'+fmt(d)+'</li>';}
    return o+'<li class="'+(x.hot?"hot ":"")+(x===nx?"now":festMs(x.at)<=n?"past":"")+'"><time datetime="'+x.at+'+08:00">'+x.at.slice(11)+'</time><span><small>'+x.p+'</small>'+x.t+'</span></li>';}).join("")+'</ul></section>';
-  h+='<div class="fest-tr">'+f.traffic.map(function(z,i){return '<section class="panel" id="festTr'+i+'"><h2>'+z.name+'</h2>'+(z.sub?'<span class="status">'+z.sub+'</span>':"")+'<dl>'+z.rows.map(function(r){return '<dt>'+r[0]+'</dt><dd>'+r[1]+'</dd>';}).join("")+'</dl><div class="fest-links">'+(z.links||[]).map(function(l){return '<a href="'+l[1]+'" target="_blank" rel="noopener">'+l[0]+' ↗</a>';}).join("")+(z.tel?'<a href="tel:'+z.tel[1].replace(/-/g,"")+'">'+z.tel[0]+' '+z.tel[1]+'</a>':"")+'</div></section>';}).join("")+'</div></div>';
-  h+='<p class="fest-src">管制資料來源：'+f.src+'。'+f.checked+'查證，現場會看人潮調整，請以交通局和現場公告為準。</p>';
+  if(trs.length)h+='<div class="fest-tr'+(tl?"":" section")+'">'+trs.map(function(z,i){return '<section class="panel" id="festTr'+i+'"><h2>'+z.name+'</h2>'+(z.sub?'<span class="status">'+z.sub+'</span>':"")+'<dl>'+z.rows.map(function(r){return '<dt>'+r[0]+'</dt><dd>'+r[1]+'</dd>';}).join("")+'</dl><div class="fest-links">'+(z.links||[]).map(function(l){return '<a href="'+l[1]+'" target="_blank" rel="noopener">'+l[0]+' ↗</a>';}).join("")+(z.tel?'<a href="tel:'+z.tel[1].replace(/-/g,"")+'">'+z.tel[0]+' '+z.tel[1]+'</a>':"")+'</div></section>';}).join("")+'</div>';
+  if(tl)h+='</div>';
+  h+='<p class="fest-src">資料來源：'+f.src+'。'+f.checked+'查證，現場會看人潮調整，請以官方和現場公告為準。</p>';
   var t=ymd(twNow());
-  h+='<div id="festEv">'+f.groups.map(function(g,i){var a=EVENTS.filter(function(e){return !isLong(e)&&e.s>=g.from&&e.s<=g.to&&e.e>=t;}).sort(function(a,b){return a.s<b.s?-1:a.s>b.s?1:compare(a,b);});
+  h+='<div id="festEv">'+f.groups.map(function(g,i){var a=EVENTS.filter(function(e){return !isLong(e)&&!(g.skip&&e.t.indexOf(g.skip)>=0)&&(g.c?e.c===g.c&&e.e>=g.from:e.s>=g.from)&&e.s<=g.to&&e.e>=t;}).sort(function(a,b){return a.s<b.s?-1:a.s>b.s?1:compare(a,b);});
    return a.length?'<details class="panel fold section"'+(festOpen[i]?" open":"")+' data-fg="'+i+'"><summary><h2>'+g.name+'</h2><span class="fold-sum">'+a.length+' 筆</span></summary><ul class="fest-ev">'+a.map(function(e){return festRow(e,md(e.s)+(e.e>e.s?"–"+md(e.e):""));}).join("")+'</ul></details>':"";}).join("")+'</div>';
  }
  h+='<section class="panel section" id="festBig"><h2>大活動總表</h2><span class="status">人潮多、可能會有交通管制的活動</span><ul class="fest-ev" style="margin-top:8px">'+festBig().map(function(b){
   var has=b.fest&&f&&f.id===b.fest;
   return '<li><span class="when">'+md(b.s)+(b.e>b.s?"–"+md(b.e):"")+'</span><div class="tx">'+(b.ev?'<button type="button" class="go" data-fgo="'+b.ev._i+'">'+b.t+'</button>':'<b class="go">'+b.t+'</b>')+'<small>'+[b.v,b.note].filter(Boolean).join("・")+'</small><small>'+(has?"交通管制：看上面":"交通管制：還沒整理到公告")+'</small></div>'+(b.ev?saveBtn(b.ev):"")+'</li>';}).join("")+'</ul></section>';
  box.innerHTML=h;
- var u="https://khevent.sodaysnei.com/fest.html",msg=(f?"高雄"+f.name+"：交通管制、末班車、活動一次看":"高雄大活動總表")+"\n"+u,ln=box.querySelector("[data-fline]"),ph=/iPhone|iPad|iPod|Android/.test(navigator.userAgent);
+ var u="https://khevent.sodaysnei.com/fest.html",msg=(f?"高雄"+f.name+"："+(f.share||"交通管制、末班車、活動一次看"):"高雄大活動總表")+"\n"+u,ln=box.querySelector("[data-fline]"),ph=/iPhone|iPad|iPod|Android/.test(navigator.userAgent);
  ln.href=ph?"https://line.me/R/share?text="+encodeURIComponent(msg):"https://social-plugins.line.me/lineit/share?url="+encodeURIComponent(u)+"&text="+encodeURIComponent(msg.split("\n")[0]);
  if(!ph){ln.target="_blank";ln.rel="noopener";}
 }
@@ -1317,7 +1318,7 @@ window.addEventListener("appinstalled",function(){installBtn.hidden=true;});
 installBtn.onclick=function(){if(installEvt){var p=installEvt;installEvt=null;p.prompt();}else openApp();};
 // 更新：App 從背景切回來不會自己重新載入，所以回來時（最多每 10 分鐘一次）檢查一次
 // 活動資料有變就直接換新，篩選不變；網站功能有新版才跳通知。發佈新功能時 APP_V 和 version.json 要一起加
-var APP_V=33,lastCheck=Date.now(),checking=false;
+var APP_V=34,lastCheck=Date.now(),checking=false;
 (function(){
  var $=function(i){return document.getElementById(i);},rb=$("refreshBtn");
  function standalone(){return matchMedia("(display-mode: standalone)").matches||navigator.standalone;}
