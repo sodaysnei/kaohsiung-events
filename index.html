@@ -137,6 +137,7 @@ select{border:1px solid var(--border);background:var(--surface);color:var(--text
 .datebox .m{font-size:11px}.datebox .d{font-family:"Noto Serif TC",serif;font-size:22px;font-weight:900;line-height:1}.datebox .w{font-size:11px}
 .card h3{margin:0;font-size:16px;line-height:1.4}
 .meta{font-size:13px;color:var(--dim);margin-top:3px;line-height:1.6}
+.when{display:flex;gap:6px;margin:5px 0 0;font-size:14px;line-height:1.5;color:var(--accent)}.when svg{width:17px;height:17px;flex:none;margin-top:2px}.when b{font-weight:700}.when small{font-size:12px;color:var(--dim);display:inline-block}
 .badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
 .badge{font-size:11px;font-weight:700;border-radius:999px;padding:4px 8px;background:var(--teal-bg)}
 .badge.warn{background:var(--amber-bg);color:var(--amber)}
@@ -329,6 +330,10 @@ body.fest .wrap>:not(.hero):not(#festPage):not(footer){display:none!important}
         <div class="checks" data-checks="cat"></div>
       </div>
       <div class="fgroup">
+        <div class="fhead">開始時段 <span>沒標時間的會先隱藏，不影響長期展覽</span></div>
+        <div class="chips" id="partChips"><button class="chip fchip" type="button" data-flag="am"><span>上午</span> <small></small></button><button class="chip fchip" type="button" data-flag="pm"><span>下午</span> <small></small></button><button class="chip fchip" type="button" data-flag="eve"><span>晚上</span> <small></small></button></div>
+      </div>
+      <div class="fgroup">
         <div class="fhead">場地友善 <span>先標常見場地，出發前請再確認</span></div>
         <div class="chips" id="facChips"></div>
       </div>
@@ -470,7 +475,7 @@ var EVENTS_FALLBACK=[
  {t:"SKM Park 草衙 冬日童話世界",s:"2026-12-12",e:"2027-01-03",time:"冬季檔期・以官方公告為準",v:"SKM Park 草衙",d:"前鎮區",c:"親子",stalls:true,food:true,stage:false,free:null,desc:"小港周邊最近的熱門去處：SKM Park 草衙冬季主題活動，含寶可夢 30 週年場景。場館行政區為前鎮區（鄰近小港區），確切場次時間以 SKM Park 官方公告為準。",src:"",srcName:"SKM Park 官方公告"}
 ];
 var LONG_DAYS=7,PAGE=20; // 自架版加入：超過一週就移到「長期展覽與活動」；列表一次顯示 20 筆
-function freshState(){return {preset:"week",days:[],offCat:{},offDist:{},free:false,stage:false,food:false,stalls:false,mrt:false,wc:false,hot:null,calMonth:weekend()[0].slice(0,7),limit:PAGE};}
+function freshState(){return {preset:"week",days:[],offCat:{},offDist:{},free:false,stage:false,food:false,stalls:false,mrt:false,wc:false,am:false,pm:false,eve:false,hot:null,calMonth:weekend()[0].slice(0,7),limit:PAGE};}
 // 自架版加入：「本週末」依台灣今天的日期自動計算（週日仍算當週）
 function ymd(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);}
 function twNow(){var n=new Date();return new Date(n.getTime()+(n.getTimezoneOffset()+480)*60000);}
@@ -498,6 +503,7 @@ function match(e,skip){
  if(skip!=="dist"&&state.offDist[e.d])return false;
  if(state.free&&e.free!==true)return false;
  var fa=facOf(e);if((state.mrt&&!fa.mrt)||(state.wc&&!fa.wc))return false;
+ if(skip!=="part"&&(state.am||state.pm||state.eve)&&!isLong(e)){var pt=partsOf(e);if(!((state.am&&pt.am)||(state.pm&&pt.pm)||(state.eve&&pt.eve)))return false;}
  if(state.stage&&!e.stage)return false;
  if(state.food&&!e.food)return false;
  if(state.stalls&&!e.stalls)return false;
@@ -533,6 +539,8 @@ function renderFilters(){
  var fc=document.getElementById("facChips"); // 只建一次按鈕，之後只更新筆數，鍵盤焦點才不會跑掉
  if(!fc.children.length)fc.innerHTML=["mrt","wc"].map(function(k){return '<button class="chip fchip" type="button" data-flag="'+k+'">'+FAC[k].icon+FAC[k].name+' <small></small></button>';}).join("");
  fc.querySelectorAll("[data-flag]").forEach(function(b){var k=b.dataset.flag;b.lastChild.textContent=EVENTS.filter(function(e){return facOf(e)[k]&&!isLong(e)&&match(e);}).length;});
+ var pn={};EVENTS.forEach(function(e){if(!isLong(e)&&match(e,"part")){var p=partsOf(e);Object.keys(p).forEach(function(k){pn[k]=(pn[k]||0)+1;});}});
+ document.querySelectorAll("#partChips [data-flag]").forEach(function(b){b.lastChild.textContent=pn[b.dataset.flag]||0;});
  document.querySelectorAll("[data-flag]").forEach(function(b){b.classList.toggle("on",state[b.dataset.flag]);b.setAttribute("aria-pressed",state[b.dataset.flag]);});
  var nd=DISTRICTS.filter(function(d){return has[d]&&state.offDist[d];}).length,mn=(nd?1:0)+(state.hot?1:0)+["free","stage","food","stalls"].filter(function(k){return state[k];}).length;
  document.getElementById("moreSum").textContent=mn?"已套用 "+mn+" 項":"";
@@ -604,6 +612,52 @@ function drawSaved(){
 }
 drawSaved();
 window.addEventListener("storage",function(ev){if(ev.key===SAVE_KEY||ev.key===null){saved=readSaved();syncSaved();drawSaved();}});
+// 自架版加入：開始時間。從「1/2 14:30；1/3 19:00」「週五六10:30-20:00」「18:00入場 19:00開演」這類寫法讀出某一天幾點開始
+function wdSet(t){ // 「二至四、日」「五六」「六至日」→ 星期幾的清單
+ var o={},L="一二三四五六日",c=t.replace(/週/g,"").split(""),i,k,a,b;
+ for(i=0;i<c.length;i++){a=L.indexOf(c[i]);if(a<0)continue;
+  if(/[至到\-–~]/.test(c[i+1]||"")&&(b=L.indexOf(c[i+2]||"x"))>=0){for(k=a;;k=(k+1)%7){o[(k+1)%7]=1;if(k===b)break;}i+=2;}else o[(a+1)%7]=1;}
+ return o;
+}
+function startsOn(e,day){
+ if(!e.time)return [];
+ var wd=new Date(day+"T00:00:00").getDay(),v=+day.slice(5,7)*100+(+day.slice(8)),o=[];
+ e.time.split(/[；;]/).forEach(function(seg){
+  var g=seg.replace(/（[^）]*）|\([^)]*\)/g," ").trim(),m,x;
+  if(m=g.match(/^(\d{1,2})\/(\d{1,2})((?:\s*[、,]\s*\d{1,2}\/\d{1,2})+)\s+(?=\d|每日)/)){ // 5/29、5/30 14:30
+   if(!(m[0].match(/\d{1,2}\/\d{1,2}/g).some(function(q){q=q.split("/");return +q[0]*100+(+q[1])===v;})))return;g=g.slice(m[0].length);
+  }else if(m=g.match(/^(\d{1,2})\/(\d{1,2})(?:\s*[–\-~]\s*(?:(\d{1,2})\/)?(\d{1,2})(?!:))?\s*(?=\d|每日|\s)/)){
+   var a=(+m[1])*100+(+m[2]),z=m[4]?(+(m[3]||m[1]))*100+(+m[4]):a;if(v<a||v>z)return;g=g.slice(m[0].length);
+  }else if(/^平日/.test(g)){if(wd===0||wd===6)return;}
+  else if(/^(例?假日|國定假日)/.test(g)){if(wd!==0&&wd!==6)return;}
+  else if(m=g.match(/^每?週([一二三四五六日週、・至到\-–~]+)/)){if(!wdSet(m[1])[wd])return;}
+  g=g.replace(/(\d{1,2}:\d{2})\s*[–\-~至]\s*(?:(?:\d{4}\/)?\d{1,2}\/\d{1,2}\s*)?\d{1,2}:\d{2}/g,"$1");
+  // 多種時間寫在一起時，入場、報到不算開始
+  var re=/(\d{1,2}):(\d{2})\s*(入場|進場|報到|集合|開放入場)?/g,all=[];
+  while(x=re.exec(g))all.push({n:+x[1]*60+ +x[2],pre:!!x[3]});
+  var real=all.filter(function(q){return !q.pre;});(real.length?real:all).forEach(function(q){if(o.indexOf(q.n)<0)o.push(q.n);});
+ });
+ return o.sort(function(a,b){return a-b;});
+}
+function partOf(n){return n<300||n>=1080?"eve":n<720?"am":"pm";} // 晚上 6 點到半夜 3 點算晚上
+function sayTime(n){var h=Math.floor(n/60)%24,m=("0"+n%60).slice(-2);return (h<5?"凌晨":h<12?"上午":h<13?"中午":h<18?"下午":"晚上")+" "+(h%12||12)+":"+m;}
+function leftDays(e){var t=ymd(twNow()),d=new Date((e.s<t&&e.e>=t?t:e.s)+"T00:00:00"),o=[];while(ymd(d)<=e.e&&o.length<LONG_DAYS){o.push(ymd(d));d.setDate(d.getDate()+1);}return o;}
+function inPeriod(e,day){ // 這一天是不是在目前選的日期裡
+ if(state.days.length)return state.days.indexOf(day)>=0;
+ return inPreset({s:day,e:day});
+}
+function partsOf(e){var o={};leftDays(e).forEach(function(d){if(inPeriod(e,d))startsOn(e,d).forEach(function(n){o[partOf(n)]=1;});});return o;}
+function whenHtml(e){
+ var raw=e.hours||e.time,has=/\d:\d\d/.test(raw||"");
+ var line=function(b,sub){return '<p class="when"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7v5.2l3.4 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>'+b+'</b>'+(sub?' <small>'+sub+'</small>':"")+'</span></p>';};
+ if(isLong(e))return raw?line("開放時間",raw):line(evType(e)==="concert"?"時間以售票頁為準":"時間看官方公告");
+ if(!has)return line(evType(e)==="concert"?"時間以售票頁為準":"時間看官方公告",raw||"");
+ var ds=leftDays(e).map(function(d){return {d:d,a:startsOn(e,d)};}).filter(function(x){return x.a.length;});
+ if(!ds.length)return line("時間",raw);
+ var pick=ds.filter(function(x){return inPeriod(e,x.d);})[0]||ds[0],same=ds.every(function(x){return x.a.join()===pick.a.join();}),a=pick.a;
+ var txt=(same?"":fmt(pick.d)+" ")+a.slice(0,3).map(sayTime).join("、")+(a.length>3?" 等 "+a.length+" 場":a.length>1?"":" 開始");
+ return line(txt,/^\d{1,2}:\d{2}\s*(開演|起)?$/.test(raw)?"":raw);
+}
 function cardHtml(e){
   var d=new Date(e.s+"T00:00:00"); var col=COLORS[e.c]||"#666";
   var badges='<span class="badge" style="background:'+col+';color:#fff">'+e.c+"</span>";
@@ -618,10 +672,10 @@ function cardHtml(e){
   if(e.free===false)badges+='<span class="badge outline">售票'+(/\d/.test(e.price||"")?"・"+e.price:"")+"</span>";
   var range=e.s===e.e?fmt(e.s):fmt(e.s)+" – "+fmt(e.e);
   var detail="";
-  if(et==="concert")detail='<div class="detail"><div><b>演出場次</b>'+(e.sessions||range)+'</div><div><b>演出時間</b>'+(e.time||"以售票頁為準")+'</div><div><b>票價</b>'+(e.price||"以售票頁為準")+'</div>'+(e.ticket?'<div><b>售票</b>'+e.ticket+'</div>':"")+'</div>';
-  if(et==="longex")detail='<div class="detail"><div><b>展期</b>'+range+'・共 '+daysOf(e)+' 天</div><div><b>開放時間</b>'+(e.hours||e.time||"依場館公告")+'</div>'+(e.closed?'<div><b>公休提醒</b>'+e.closed+'</div>':"")+(e.price?'<div><b>票價</b>'+e.price+'</div>':"")+'</div>';
+  if(et==="concert")detail='<div class="detail"><div><b>演出場次</b>'+(e.sessions||range)+'</div><div><b>票價</b>'+(e.price||"以售票頁為準")+'</div>'+(e.ticket?'<div><b>售票</b>'+e.ticket+'</div>':"")+'</div>';
+  if(et==="longex")detail='<div class="detail"><div><b>展期</b>'+range+'・共 '+daysOf(e)+' 天</div>'+(e.closed?'<div><b>公休提醒</b>'+e.closed+'</div>':"")+(e.price?'<div><b>票價</b>'+e.price+'</div>':"")+'</div>';
   var mapq=encodeURIComponent(e.v+" 高雄市"+e.d);
-  return '<li class="card" id="ev-'+e._i+'"><div class="card-top"><div class="datebox" style="background:'+col+'"><div class="m">'+(d.getMonth()+1)+'月</div><div class="d">'+d.getDate()+'</div><div class="w">週'+WD[d.getDay()]+'</div></div><div class="card-main"><h3>'+e.t+'</h3><p class="meta">'+range+(e.time?"・"+e.time:"")+"<br>"+e.v+"・"+e.d+'</p></div>'+saveBtn(e)+'</div><div class="badges">'+badges+'</div>'+detail+'<p class="desc">'+e.desc+'</p><div class="links">'+srcLink(e)+'<a href="https://www.google.com/maps/search/?api=1&query='+mapq+'" target="_blank" rel="noopener">Google 地圖</a>'+(e.e>=ymd(twNow())?'<button class="calbtn" type="button" data-cal="'+e._i+'">＋ 行事曆</button>':'')+(e.lat?'<button class="maplink" type="button" data-fly="'+e._i+'">在地圖上看</button>':'')+'</div>'+officialHtml(e)+'</li>';
+  return '<li class="card" id="ev-'+e._i+'"><div class="card-top"><div class="datebox" style="background:'+col+'"><div class="m">'+(d.getMonth()+1)+'月</div><div class="d">'+d.getDate()+'</div><div class="w">週'+WD[d.getDay()]+'</div></div><div class="card-main"><h3>'+e.t+'</h3>'+whenHtml(e)+'<p class="meta">'+range+"<br>"+e.v+"・"+e.d+'</p></div>'+saveBtn(e)+'</div><div class="badges">'+badges+'</div>'+detail+'<p class="desc">'+e.desc+'</p><div class="links">'+srcLink(e)+'<a href="https://www.google.com/maps/search/?api=1&query='+mapq+'" target="_blank" rel="noopener">Google 地圖</a>'+(e.e>=ymd(twNow())?'<button class="calbtn" type="button" data-cal="'+e._i+'">＋ 行事曆</button>':'')+(e.lat?'<button class="maplink" type="button" data-fly="'+e._i+'">在地圖上看</button>':'')+'</div>'+officialHtml(e)+'</li>';
 }
 function renderCal(){
  var months=monthList();
@@ -783,6 +837,16 @@ function mergeExtra(main,extra){
  });
  return main.concat(add);
 }
+// 來源沒寫時間的，用 data/times.json 補：先看有沒有查到這一筆，展覽再用場館開放時間
+function fillTimes(list,x){
+ if(x)list.forEach(function(e){
+  if(/\d:\d\d/.test((e.time||"")+(e.hours||"")))return;
+  var m=x.events.filter(function(t){return sameEvent(e,t);})[0]||(e.c==="展覽藝文"&&!/預約/.test(e.hours||"")&&x.venues.filter(function(v){return e.v.indexOf(v.k)>=0&&!(v.not&&e.t.indexOf(v.not)>=0);})[0]);
+  if(m){e.time=m.time;e.hours=null;}
+ });
+ return list;
+}
+function getTimes(){return fetch("data/times.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.json();}).catch(function(){return null;});}
 function getEvents(f){return fetch("data/"+f,{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(x){return x.events||[];}).catch(function(){return [];});}
 // 資料每天自動上線，先把會被當成網頁標籤的符號換掉，來源也只收一般網址
 function cleanEvent(e){Object.keys(e).forEach(function(k){if(typeof e[k]==="string")e[k]=e[k].replace(/</g,"〈").replace(/>/g,"〉").replace(/"/g,k==="src"?"%22":"”");});if(e.src&&!/^https?:\/\//i.test(e.src))e.src=null;return e;}
@@ -796,7 +860,7 @@ function loadAll(strict){
  var get=strict?function(f){return fetch("data/"+f,{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(x){return x.events;});}:getEvents;
  return fetch("data/events.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){
   var main=Array.isArray(j)?j:j.events;
-  return Promise.all([get("events-extra.json"),get("events-sheet.json")]).then(function(x){return {list:mergeExtra(mergeExtra(main,x[0]),x[1]),date:j.updated};});});
+  return Promise.all([get("events-extra.json"),get("events-sheet.json"),getTimes()]).then(function(x){return {list:fillTimes(mergeExtra(mergeExtra(main,x[0]),x[1]),x[2]),date:j.updated};});});
 }
 function useData(r){
  var sig=JSON.stringify(r.list);if(sig===dataSig)return false;
@@ -1253,7 +1317,7 @@ window.addEventListener("appinstalled",function(){installBtn.hidden=true;});
 installBtn.onclick=function(){if(installEvt){var p=installEvt;installEvt=null;p.prompt();}else openApp();};
 // 更新：App 從背景切回來不會自己重新載入，所以回來時（最多每 10 分鐘一次）檢查一次
 // 活動資料有變就直接換新，篩選不變；網站功能有新版才跳通知。發佈新功能時 APP_V 和 version.json 要一起加
-var APP_V=32,lastCheck=Date.now(),checking=false;
+var APP_V=33,lastCheck=Date.now(),checking=false;
 (function(){
  var $=function(i){return document.getElementById(i);},rb=$("refreshBtn");
  function standalone(){return matchMedia("(display-mode: standalone)").matches||navigator.standalone;}
