@@ -160,6 +160,8 @@ select{border:1px solid var(--border);background:var(--surface);color:var(--text
 .submit input[type=url]{flex:1;min-width:220px;border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:var(--surface);color:var(--text)}
 .submit input[type=text]{width:170px;border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:var(--surface);color:var(--text)}
 .btn{background:var(--fill,var(--accent));color:var(--on-fill,var(--on-accent));border:0;border-radius:12px;padding:10px 16px;font-weight:700;cursor:pointer}
+#fbForm{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}#fbForm textarea{flex:1 0 100%;box-sizing:border-box;width:100%;border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:var(--surface);color:var(--text);font:inherit;font-size:16px;line-height:1.6;resize:vertical}
+#fbForm input{flex:1;min-width:0;border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:var(--surface);color:var(--text)}#fbForm p{flex:1 0 100%;margin:0;font-size:13px;line-height:1.7}#fbForm #fbAbout{font-weight:700;color:var(--text)}#fbMsg:empty{display:none}
 .queue{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px;font-size:12px}
 .queue li{background:var(--surface2);border-radius:10px;padding:8px 10px;word-break:break-all}
 footer{margin-top:28px;font-size:12px;color:var(--dim);line-height:1.8;border-top:1px solid var(--border);padding-top:16px}
@@ -388,6 +390,22 @@ body.fest .wrap>:not(.hero):not(#festPage):not(footer){display:none!important}
     <ul class="queue" id="queueList"></ul>
   </section>
 
+  <!-- 自架版加入：建議與資料回報，送到 Google 表單（高雄活動筆記｜建議與資料回報） -->
+  <section class="submit" id="fbBox" aria-label="給建議">
+    <h2>想要什麼功能？哪裡不好用？</h2>
+    <p>直接寫給我，不用登入。活動時間或地點寫錯，也可以按那個活動下面的「資料有錯」。</p>
+    <form id="fbForm">
+      <p id="fbAbout" hidden></p>
+      <textarea id="fbText" required maxlength="1000" rows="3" placeholder="例如：想照票價排序、字太小、地圖很難點…" aria-label="建議內容"></textarea>
+      <input type="text" id="fbName" maxlength="40" placeholder="暱稱（可留空）" aria-label="暱稱">
+      <button class="btn" type="submit">送出</button>
+      <p id="fbMsg" role="status"></p>
+    </form>
+  </section>
+<dialog class="sheet" id="fbSheet" aria-labelledby="fbTitle">
+  <div class="sheet-head"><h2 id="fbTitle">回報資料有錯</h2><button class="sheet-x" type="button" aria-label="關閉">×</button></div>
+</dialog>
+
   <!-- 自架版加入：贊助 -->
   <section class="support" aria-label="贊助">
     <div>
@@ -409,6 +427,7 @@ body.fest .wrap>:not(.hero):not(#festPage):not(footer){display:none!important}
       <li>票價與時間以活動來源連結和主辦公告為準，出發前請再確認。</li>
       <li>本站使用 Google Analytics 統計瀏覽情形與常用功能，只看整體數字，不收集姓名、電話等個人資料。</li>
       <li>「我的清單」只存在你這台裝置的瀏覽器裡，不用登入；換裝置或清除瀏覽資料就不會保留。按「存」的次數會算進上面的整體統計。</li>
+      <li>你寫的建議和資料回報只有站長看得到，會存在 Google 試算表；請不要寫電話等個人資料。</li>
       <li>本頁代號：sodaysnei-kheventnote</li>
     </ul></details>
     <details class="about" id="logBox" hidden><summary>更新紀錄</summary><div class="loglist" id="logList"></div></details>
@@ -675,7 +694,7 @@ function cardHtml(e){
   if(et==="concert")detail='<div class="detail"><div><b>演出場次</b>'+(e.sessions||range)+'</div><div><b>票價</b>'+(e.price||"以售票頁為準")+'</div>'+(e.ticket?'<div><b>售票</b>'+e.ticket+'</div>':"")+'</div>';
   if(et==="longex")detail='<div class="detail"><div><b>展期</b>'+range+'・共 '+daysOf(e)+' 天</div>'+(e.closed?'<div><b>公休提醒</b>'+e.closed+'</div>':"")+(e.price?'<div><b>票價</b>'+e.price+'</div>':"")+'</div>';
   var mapq=encodeURIComponent(e.v+" 高雄市"+e.d);
-  return '<li class="card" id="ev-'+e._i+'"><div class="card-top"><div class="datebox" style="background:'+col+'"><div class="m">'+(d.getMonth()+1)+'月</div><div class="d">'+d.getDate()+'</div><div class="w">週'+WD[d.getDay()]+'</div></div><div class="card-main"><h3>'+e.t+'</h3>'+whenHtml(e)+'<p class="meta">'+range+"<br>"+e.v+"・"+e.d+'</p></div>'+saveBtn(e)+'</div><div class="badges">'+badges+'</div>'+detail+'<p class="desc">'+e.desc+'</p><div class="links">'+srcLink(e)+'<a href="https://www.google.com/maps/search/?api=1&query='+mapq+'" target="_blank" rel="noopener">Google 地圖</a>'+(e.e>=ymd(twNow())?'<button class="calbtn" type="button" data-cal="'+e._i+'">＋ 行事曆</button>':'')+(e.lat?'<button class="maplink" type="button" data-fly="'+e._i+'">在地圖上看</button>':'')+'</div>'+officialHtml(e)+'</li>';
+  return '<li class="card" id="ev-'+e._i+'"><div class="card-top"><div class="datebox" style="background:'+col+'"><div class="m">'+(d.getMonth()+1)+'月</div><div class="d">'+d.getDate()+'</div><div class="w">週'+WD[d.getDay()]+'</div></div><div class="card-main"><h3>'+e.t+'</h3>'+whenHtml(e)+'<p class="meta">'+range+"<br>"+e.v+"・"+e.d+'</p></div>'+saveBtn(e)+'</div><div class="badges">'+badges+'</div>'+detail+'<p class="desc">'+e.desc+'</p><div class="links">'+srcLink(e)+'<a href="https://www.google.com/maps/search/?api=1&query='+mapq+'" target="_blank" rel="noopener">Google 地圖</a>'+(e.e>=ymd(twNow())?'<button class="calbtn" type="button" data-cal="'+e._i+'">＋ 行事曆</button>':'')+(e.lat?'<button class="maplink" type="button" data-fly="'+e._i+'">在地圖上看</button>':'')+'<button class="maplink" type="button" data-report="'+e._i+'">資料有錯</button></div>'+officialHtml(e)+'</li>';
 }
 function renderCal(){
  var months=monthList();
@@ -707,6 +726,7 @@ document.addEventListener("click",function(ev){
  var b=ev.target.closest("button");if(!b)return;var d=b.dataset;
  if(d.fly!==undefined){flyTo(+d.fly);return;}
  if(d.cal!==undefined){openCal(EVENTS[+d.cal]);return;}
+ if(d.report!==undefined){openReport(EVENTS[+d.report]);return;}
  if(d.save!==undefined){var on=toggleSave(EVENTS[+d.save]);showToast(writeFail?"這個瀏覽器不能儲存，關掉頁面後清單會不見":on?"已存到我的清單":"已從清單移除");return;}
  if(b.id==="myBtn"||b.id==="toastGo"){openMy();return;}
  if(d.calday){calPick(d.calday);return;}
@@ -724,6 +744,36 @@ document.addEventListener("click",function(ev){
  state.limit=PAGE;render();
 });
 document.addEventListener("change",function(ev){if(ev.target.dataset&&ev.target.dataset.kind)change(function(){var t=ev.target,o=state[t.dataset.kind==="cat"?"offCat":"offDist"];if(t.checked)delete o[t.value];else o[t.value]=1;})(ev);});
+// 自架版加入：建議與資料回報。同一份表單平常放在頁面下方，按「資料有錯」時移進視窗，關掉再放回去
+var fbEvent=null,fbDraft="";
+function fbSet(e){
+ var t=document.getElementById("fbText"),a=document.getElementById("fbAbout");fbEvent=e;
+ a.hidden=!e;a.textContent=e?e.t+"（"+fmt(e.s)+"）":"";document.getElementById("fbMsg").textContent="";
+ t.placeholder=e?"哪裡錯了？例如：時間改成下午 3 點、活動取消了":"例如：想照票價排序、字太小、地圖很難點…";
+}
+function openReport(e){
+ var t=document.getElementById("fbText"),d=document.getElementById("fbSheet");
+ fbDraft=t.value;t.value="";fbSet(e);d.appendChild(document.getElementById("fbForm"));d.showModal();t.focus();
+}
+document.getElementById("fbSheet").addEventListener("close",function(){
+ document.getElementById("fbBox").appendChild(document.getElementById("fbForm"));fbSet(null);document.getElementById("fbText").value=fbDraft;
+});
+document.getElementById("fbForm").onsubmit=function(ev){
+ ev.preventDefault();
+ var t=document.getElementById("fbText"),v=t.value.trim(),n=document.getElementById("fbName").value.trim(),msg=document.getElementById("fbMsg"),btn=ev.target.querySelector(".btn"),e=fbEvent;
+ if(!v){msg.textContent="先寫一點內容再送出。";t.focus();return;}
+ var fd=new URLSearchParams();fd.append("entry.989113555",v);
+ if(e)fd.append("entry.1369361570",e.t+"｜"+e.s+"｜"+e.v);
+ if(n)fd.append("entry.794417585",n);
+ btn.disabled=true;msg.textContent="送出中…";
+ fetch("https://docs.google.com/forms/d/e/1FAIpQLSd_-oCaC6kfogQuUHWikgPdE0XsDN9KINxXPTtRdidxukvc3A/formResponse",{method:"POST",mode:"no-cors",body:fd})
+ .then(function(){
+   try{gtag("event","feedback_send",{feedback_type:e?"data_error":"suggestion"});}catch(x){}
+   if(e&&fbEvent===e){document.getElementById("fbSheet").close();showToast("收到了，謝謝你幫忙回報",true);}
+   else if(!e&&!fbEvent){t.value="";msg.textContent="收到了，謝謝你。";}
+ },function(){if(fbEvent===e)msg.textContent="送不出去，可能是網路問題，等一下再試。內容還在。";})
+ .then(function(){btn.disabled=false;});
+};
 var queue=[];
 document.getElementById("linkForm").onsubmit=function(ev){
  ev.preventDefault();
@@ -1318,7 +1368,7 @@ window.addEventListener("appinstalled",function(){installBtn.hidden=true;});
 installBtn.onclick=function(){if(installEvt){var p=installEvt;installEvt=null;p.prompt();}else openApp();};
 // 更新：App 從背景切回來不會自己重新載入，所以回來時（最多每 10 分鐘一次）檢查一次
 // 活動資料有變就直接換新，篩選不變；網站功能有新版才跳通知。發佈新功能時 APP_V 和 version.json 要一起加
-var APP_V=34,lastCheck=Date.now(),checking=false;
+var APP_V=35,lastCheck=Date.now(),checking=false;
 (function(){
  var $=function(i){return document.getElementById(i);},rb=$("refreshBtn");
  function standalone(){return matchMedia("(display-mode: standalone)").matches||navigator.standalone;}
