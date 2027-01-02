@@ -18,6 +18,9 @@ jobs:
         env:
           EVENTS_URL: "https://script.google.com/macros/s/AKfycbz1mcscQIM958KL3Z15-UNiHHUQhqZmrX1MxyuWOk6hxmEYOvoMAXp9mFhFi-daXw0t/exec"
         run: python3 scripts/sync_events.py
+      - name: 收集台南、屏東活動（文化部、縣市政府、文化中心）
+        if: always()
+        run: python3 scripts/sync_south.py
       - name: 讀取並檢查活動收集表（Gemini 網站＋Muse 社群）
         if: always()
         env:
@@ -28,7 +31,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add data/events.json data/events-sheet.json
+          git add data/events.json data/events-sheet.json data/events-south.json
           git diff --cached --quiet && exit 0
           git config user.name "高雄活動筆記"
           git config user.email "sodaysnei@users.noreply.github.com"
